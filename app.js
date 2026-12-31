@@ -8,9 +8,11 @@
 
   const I18N = {
     id: {
-      subtitle: 'Local MP4 patcher',
+      subtitle: 'Local MP4 patcher & checker',
       heroTitle: '<span class="hero-grad-bright">Local MP4 Patcher</span><br /><span class="hero-grad-soft">For High Quality.</span>',
       heroSub: 'Pemrosesan lokal untuk upload video berkualitas tinggi di TikTok.',
+      tabPatcher: 'Patcher',
+      tabChecker: 'Checker',
       dropTitle: 'Pilih atau tarik video',
       dropHint: 'MP4 · MOV · M4V — diproses langsung di perangkat',
       pick: 'Pilih Video',
@@ -33,6 +35,23 @@
         '<strong>Patch Lokal</strong> — Tekan Patch Video lalu unduh hasilnya.',
         '<strong>Upload</strong> — Unggah lewat TikTok Studio Web (Mode Desktop).'
       ],
+      chkTitle: 'TikTok Video Checker',
+      chkSub: 'Tempel tautan video TikTok publik untuk memeriksa metadata teknis dan indikasi visibilitas.',
+      paste: 'Tempel',
+      checkBtn: 'Cek Video',
+      checking: 'Memeriksa metadata video…',
+      chkLblRes: 'Resolusi',
+      chkLblFps: 'FPS',
+      chkLblBitrate: 'Bitrate',
+      chkLblCodec: 'Codec',
+      chkLblSize: 'Ukuran',
+      chkLblColor: 'Warna',
+      stViews: 'Views',
+      stLikes: 'Likes',
+      stComments: 'Komen',
+      stShares: 'Share',
+      visPublic: 'Indikasi: Publik / Normal',
+      visReview: 'Indikasi: Perlu Dicek',
       modalTitle: 'Video Selesai Di-patch',
       modalDesc: 'Jika berkenan, sertakan tag ini di caption saat upload untuk membantu pengecekan jika hasil video terkompres atau bermasalah.',
       copyTag: 'Salin Tag',
@@ -42,9 +61,11 @@
       modalClose: 'Tutup'
     },
     en: {
-      subtitle: 'Local MP4 patcher',
+      subtitle: 'Local MP4 patcher & checker',
       heroTitle: '<span class="hero-grad-bright">Local MP4 Patcher</span><br /><span class="hero-grad-soft">For High Quality.</span>',
       heroSub: 'Local processing for high-quality TikTok video uploads.',
+      tabPatcher: 'Patcher',
+      tabChecker: 'Checker',
       dropTitle: 'Select or drop a video',
       dropHint: 'MP4 · MOV · M4V — processed directly on device',
       pick: 'Select Video',
@@ -67,6 +88,23 @@
         '<strong>Patch Locally</strong> — Click Patch Video then download the output.',
         '<strong>Upload</strong> — Post via TikTok Studio Web (Desktop Mode).'
       ],
+      chkTitle: 'TikTok Video Checker',
+      chkSub: 'Paste a public TikTok video link to inspect technical metadata and visibility indicators.',
+      paste: 'Paste',
+      checkBtn: 'Check Video',
+      checking: 'Inspecting video metadata…',
+      chkLblRes: 'Resolution',
+      chkLblFps: 'FPS',
+      chkLblBitrate: 'Bitrate',
+      chkLblCodec: 'Codec',
+      chkLblSize: 'Size',
+      chkLblColor: 'Color',
+      stViews: 'Views',
+      stLikes: 'Likes',
+      stComments: 'Comments',
+      stShares: 'Shares',
+      visPublic: 'Indication: Public / Normal',
+      visReview: 'Indication: Needs Review',
       modalTitle: 'Video Patched',
       modalDesc: 'Optional: include this tag in your caption to help check whether your upload gets compressed or runs into issues.',
       copyTag: 'Copy Tag',
@@ -89,12 +127,53 @@
     $('statusText').textContent = text;
   }
 
+  function setChkStatus(kind, text) {
+    const box = $('chkStatusBox');
+    box.classList.remove('hidden');
+    $('chkStatusDot').className = 'dot' + (kind ? ' ' + kind : '');
+    $('chkStatusText').textContent = text;
+  }
+
+  function fmtCompactNum(n) {
+    if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
+    const num = Number(n);
+    if (num >= 1_000_000) return (num / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (num >= 1_000) return (num / 1_000).toFixed(1).replace(/\.0$/, '') + 'K';
+    return String(num);
+  }
+
+  function fmtDateShort(unixSec) {
+    if (!unixSec) return null;
+    try {
+      const d = new Date(Number(unixSec) * 1000);
+      return d.toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  function switchTab(tab) {
+    const isPatcher = tab === 'patcher';
+    $('tabPatcher').classList.toggle('active', isPatcher);
+    $('tabChecker').classList.toggle('active', !isPatcher);
+    $('tabPatcher').setAttribute('aria-selected', String(isPatcher));
+    $('tabChecker').setAttribute('aria-selected', String(!isPatcher));
+    $('viewPatcher').classList.toggle('hidden', !isPatcher);
+    $('viewChecker').classList.toggle('hidden', isPatcher);
+  }
+
   function applyLang() {
     const t = I18N[lang];
     document.documentElement.lang = lang;
     $('subtitle').textContent = t.subtitle;
     $('heroTitle').innerHTML = t.heroTitle;
     $('heroSub').textContent = t.heroSub;
+    $('tabPatcher').textContent = t.tabPatcher;
+    $('tabChecker').textContent = t.tabChecker;
     $('dropTitle').textContent = t.dropTitle;
     $('dropHint').textContent = t.dropHint;
     $('btnPick').textContent = t.pick;
@@ -104,6 +183,10 @@
     $('guideTitle').textContent = t.guideTitle;
     $('btnStudio').textContent = t.studioBtn;
     $('stepsList').innerHTML = t.steps.map((s) => '<li>' + s + '</li>').join('');
+    $('chkTitle').textContent = t.chkTitle;
+    $('chkSub').textContent = t.chkSub;
+    $('btnPasteUrl').textContent = t.paste;
+    $('btnCheck').textContent = t.checkBtn;
     $('modalTitle').textContent = t.modalTitle;
     $('modalDesc').textContent = t.modalDesc;
     $('btnCopyTag').textContent = t.copyTag;
@@ -139,7 +222,7 @@
     try {
       const until = Number(localStorage.getItem(MUTE_KEY) || 0);
       return Date.now() < until;
-    } catch (e) {
+    } catch {
       return false;
     }
   }
@@ -151,7 +234,7 @@
       } else {
         localStorage.removeItem(MUTE_KEY);
       }
-    } catch (e) {}
+    } catch {}
   }
 
   function openTagModal() {
@@ -172,14 +255,14 @@
     const text = DEFAULT_TAG;
     try {
       await navigator.clipboard.writeText(text);
-    } catch (e) {
+    } catch {
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand('copy'); } catch (_) {}
+      try { document.execCommand('copy'); } catch {}
       ta.remove();
     }
     $('btnCopyTag').textContent = I18N[lang].copied;
@@ -217,7 +300,7 @@
       $('mFps').textContent = globalThis.ZxMeta.fmt.fps(meta);
       $('mBitrate').textContent = globalThis.ZxMeta.fmt.bitrate(meta);
       $('mCodec').textContent = meta.codec || '—';
-    } catch (e) {
+    } catch {
       // Metadata preview optional
     }
   }
@@ -282,7 +365,94 @@
     $('reportBox').classList.add('hidden');
   }
 
+  // TikTok Checker
+  async function runCheck(e) {
+    if (e) e.preventDefault();
+    const url = $('chkUrlInput').value.trim();
+    if (!url) {
+      setChkStatus('err', lang === 'id' ? 'Masukkan tautan TikTok terlebih dahulu.' : 'Please enter a TikTok URL first.');
+      return;
+    }
+
+    $('btnCheck').disabled = true;
+    $('chkResultCard').classList.add('hidden');
+    setChkStatus('work', I18N[lang].checking);
+
+    try {
+      const resp = await fetch(`/api/check?url=${encodeURIComponent(url)}`);
+      const data = await resp.json();
+      if (!resp.ok || !data || !data.ok || !data.video) {
+        throw new Error((data && data.error) || `HTTP ${resp.status}`);
+      }
+
+      const v = data.video;
+      const tech = v.technical || {};
+      const author = v.author || {};
+
+      if (v.cover) {
+        $('chkCover').src = v.cover;
+        $('chkCover').classList.remove('hidden');
+      } else {
+        $('chkCover').classList.add('hidden');
+      }
+
+      $('chkAuthor').textContent = author.uniqueId ? `@${author.uniqueId}` : (author.nickname || '—');
+      $('chkCaption').textContent = v.title || '—';
+
+      const subParts = [];
+      if (v.region) subParts.push(v.region);
+      if (v.duration) subParts.push(`${v.duration}s`);
+      const dt = fmtDateShort(v.createTime);
+      if (dt) subParts.push(dt);
+      $('chkSubmeta').textContent = subParts.length ? subParts.join(' · ') : 'TikTok Video';
+
+      $('cRes').textContent = tech.width && tech.height ? `${tech.width}×${tech.height}` : '—';
+      $('cFps').textContent = tech.fps ? `${tech.fps} fps` : '—';
+      $('cBitrate').textContent = tech.bitrateMbps ? `${tech.bitrateMbps} Mbps` : '—';
+      $('cCodec').textContent = tech.codec || '—';
+      $('cSize').textContent = tech.fileSizeBytes ? globalThis.ZxMeta.fmt.size(tech.fileSizeBytes) : '—';
+      $('cColor').textContent = tech.hdr ? (tech.colorInfo || 'HDR') : (tech.colorInfo || 'SDR');
+
+      if (v.stats) {
+        $('cPlays').textContent = fmtCompactNum(v.stats.plays);
+        $('cLikes').textContent = fmtCompactNum(v.stats.likes);
+        $('cComments').textContent = fmtCompactNum(v.stats.comments);
+        $('cShares').textContent = fmtCompactNum(v.stats.shares);
+        $('chkStatsRow').classList.remove('hidden');
+      } else {
+        $('chkStatsRow').classList.add('hidden');
+      }
+
+      const vis = v.visibility || {};
+      const badge = $('cVisLabel');
+      const isWarn = vis.status === 'review';
+      badge.textContent = isWarn ? I18N[lang].visReview : I18N[lang].visPublic;
+      badge.className = 'vis-badge' + (isWarn ? ' warn' : '');
+      $('cSource').textContent = data.cached ? `${data.source} · cache` : data.source;
+      $('cVisNote').textContent = vis.note || '';
+
+      $('chkStatusBox').classList.add('hidden');
+      $('chkResultCard').classList.remove('hidden');
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      setChkStatus('err', msg);
+    } finally {
+      $('btnCheck').disabled = false;
+    }
+  }
+
+  async function pasteUrl() {
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (txt) $('chkUrlInput').value = txt.trim();
+    } catch {
+      $('chkUrlInput').focus();
+    }
+  }
+
   // Events
+  $('tabPatcher').addEventListener('click', () => switchTab('patcher'));
+  $('tabChecker').addEventListener('click', () => switchTab('checker'));
   $('btnLangId').addEventListener('click', () => { lang = 'id'; applyLang(); });
   $('btnLangEn').addEventListener('click', () => { lang = 'en'; applyLang(); });
   $('btnPick').addEventListener('click', (e) => { e.stopPropagation(); $('fileInput').click(); });
@@ -291,6 +461,10 @@
   $('btnReset').addEventListener('click', resetAll);
   $('btnPatch').addEventListener('click', runPatch);
   $('btnDownload').addEventListener('click', downloadPatched);
+
+  // Checker events
+  $('checkerForm').addEventListener('submit', runCheck);
+  $('btnPasteUrl').addEventListener('click', pasteUrl);
 
   // Modal events
   $('btnCopyTag').addEventListener('click', copyTag);

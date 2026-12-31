@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>ZX Uploader — Local MP4 Patcher</title>
-  <meta name="description" content="Pemrosesan lokal untuk upload video berkualitas tinggi di TikTok." />
+  <title>ZX Uploader — Local MP4 Patcher &amp; TikTok Checker</title>
+  <meta name="description" content="Pemrosesan lokal untuk upload video berkualitas tinggi di TikTok dan inspeksi metadata video TikTok." />
   <meta name="theme-color" content="#0a0a0c" />
   <link rel="icon" type="image/png" href="assets/zx-logo.png" />
-  <link rel="stylesheet" href="style.css?v=1.5.0" />
+  <link rel="stylesheet" href="style.css?v=1.6.0" />
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -20,7 +20,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <span class="brand-name">ZX Uploader</span>
-            <span class="badge-ver">v1.5</span>
+            <span class="badge-ver">v1.6</span>
           </div>
           <p id="subtitle">Local MP4 patcher</p>
         </div>
@@ -39,77 +39,169 @@
       <p id="heroSub" class="hero-sub">Pemrosesan lokal untuk upload video berkualitas tinggi di TikTok.</p>
     </section>
 
-    <section class="card drop-card" id="dropZone" tabindex="0" role="button" aria-label="Pilih video MP4 atau MOV">
-      <input type="file" id="fileInput" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden />
-      <div class="drop-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 16V4"></path>
-          <path d="m7 9 5-5 5 5"></path>
-          <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
-        </svg>
-      </div>
-      <h2 id="dropTitle">Pilih atau tarik video</h2>
-      <p id="dropHint">MP4 · MOV · M4V — diproses langsung di perangkat</p>
-      <button id="btnPick" class="btn btn-chip" type="button">Pilih Video</button>
-    </section>
+    <nav class="mode-tabs" role="tablist" aria-label="Mode">
+      <button id="tabPatcher" class="mode-tab active" type="button" role="tab" aria-selected="true">Patcher</button>
+      <button id="tabChecker" class="mode-tab" type="button" role="tab" aria-selected="false">Checker</button>
+    </nav>
 
-    <section class="card hidden" id="fileCard">
-      <div class="file-head">
-        <div class="file-info">
-          <div class="file-name" id="fileName">—</div>
-          <div class="file-sub" id="fileSize">—</div>
+    <!-- ===================== PATCHER VIEW ===================== -->
+    <div id="viewPatcher" class="view-pane">
+      <section class="card drop-card" id="dropZone" tabindex="0" role="button" aria-label="Pilih video MP4 atau MOV">
+        <input type="file" id="fileInput" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden />
+        <div class="drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 16V4"></path>
+            <path d="m7 9 5-5 5 5"></path>
+            <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+          </svg>
         </div>
-        <button id="btnReset" class="btn btn-ghost" type="button">Ganti</button>
-      </div>
+        <h2 id="dropTitle">Pilih atau tarik video</h2>
+        <p id="dropHint">MP4 · MOV · M4V — diproses langsung di perangkat</p>
+        <button id="btnPick" class="btn btn-chip" type="button">Pilih Video</button>
+      </section>
 
-      <div class="meta-grid" id="metaGrid">
-        <div class="meta-item">
-          <span class="meta-label" data-i18n="lblRes">Resolusi</span>
-          <span class="meta-val" id="mRes">—</span>
+      <section class="card hidden" id="fileCard">
+        <div class="file-head">
+          <div class="file-info">
+            <div class="file-name" id="fileName">—</div>
+            <div class="file-sub" id="fileSize">—</div>
+          </div>
+          <button id="btnReset" class="btn btn-ghost" type="button">Ganti</button>
         </div>
-        <div class="meta-item">
-          <span class="meta-label" data-i18n="lblFps">FPS</span>
-          <span class="meta-val" id="mFps">—</span>
+
+        <div class="meta-grid" id="metaGrid">
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="lblRes">Resolusi</span>
+            <span class="meta-val" id="mRes">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="lblFps">FPS</span>
+            <span class="meta-val" id="mFps">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="lblBitrate">Bitrate</span>
+            <span class="meta-val" id="mBitrate">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="lblCodec">Codec</span>
+            <span class="meta-val" id="mCodec">—</span>
+          </div>
         </div>
-        <div class="meta-item">
-          <span class="meta-label" data-i18n="lblBitrate">Bitrate</span>
-          <span class="meta-val" id="mBitrate">—</span>
+
+        <div class="status-box" id="statusBox">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Siap di-patch</span>
         </div>
-        <div class="meta-item">
-          <span class="meta-label" data-i18n="lblCodec">Codec</span>
-          <span class="meta-val" id="mCodec">—</span>
+
+        <div class="actions">
+          <button id="btnPatch" class="btn btn-primary" type="button">Patch Video</button>
+          <button id="btnDownload" class="btn btn-accent hidden" type="button">Download MP4</button>
         </div>
-      </div>
 
-      <div class="status-box" id="statusBox">
-        <span class="dot" id="statusDot"></span>
-        <span id="statusText">Siap di-patch</span>
-      </div>
+        <div class="report hidden" id="reportBox"></div>
+      </section>
 
-      <div class="actions">
-        <button id="btnPatch" class="btn btn-primary" type="button">Patch Video</button>
-        <button id="btnDownload" class="btn btn-accent hidden" type="button">Download MP4</button>
-      </div>
+      <section class="card guide-card">
+        <div class="guide-head">
+          <h3 id="guideTitle">Alur Singkat</h3>
+          <a class="link-studio" href="https://www.tiktok.com/tiktokstudio/upload?from=upload" target="_blank" rel="noopener noreferrer" id="btnStudio">
+            TikTok Studio ↗
+          </a>
+        </div>
+        <ol class="steps" id="stepsList">
+          <li><strong>Pilih Video</strong> — Ambil file MP4/MOV dari galeri.</li>
+          <li><strong>Patch Lokal</strong> — Tekan Patch Video lalu unduh hasilnya.</li>
+          <li><strong>Upload</strong> — Unggah lewat TikTok Studio Web (Mode Desktop).</li>
+        </ol>
+      </section>
+    </div>
 
-      <div class="report hidden" id="reportBox"></div>
-    </section>
+    <!-- ===================== CHECKER VIEW ===================== -->
+    <div id="viewChecker" class="view-pane hidden">
+      <section class="card checker-card">
+        <div class="checker-head">
+          <h2 id="chkTitle">TikTok Video Checker</h2>
+          <p id="chkSub">Tempel tautan video TikTok publik untuk memeriksa metadata teknis dan indikasi visibilitas.</p>
+        </div>
 
-    <section class="card guide-card">
-      <div class="guide-head">
-        <h3 id="guideTitle">Alur Singkat</h3>
-        <a class="link-studio" href="https://www.tiktok.com/tiktokstudio/upload?from=upload" target="_blank" rel="noopener noreferrer" id="btnStudio">
-          TikTok Studio ↗
-        </a>
-      </div>
-      <ol class="steps" id="stepsList">
-        <li><strong>Pilih Video</strong> — Ambil file MP4/MOV dari galeri.</li>
-        <li><strong>Patch Lokal</strong> — Tekan Patch Video lalu unduh hasilnya.</li>
-        <li><strong>Upload</strong> — Unggah lewat TikTok Studio Web (Mode Desktop).</li>
-      </ol>
-    </section>
+        <form id="checkerForm" class="checker-form" novalidate>
+          <div class="input-row">
+            <input
+              id="chkUrlInput"
+              class="url-input"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="https://vt.tiktok.com/..."
+            />
+            <button id="btnPasteUrl" class="btn btn-ghost paste-btn" type="button">Tempel</button>
+          </div>
+          <button id="btnCheck" class="btn btn-primary" type="submit">Cek Video</button>
+        </form>
+
+        <div class="status-box hidden" id="chkStatusBox">
+          <span class="dot" id="chkStatusDot"></span>
+          <span id="chkStatusText">—</span>
+        </div>
+      </section>
+
+      <section class="card hidden" id="chkResultCard">
+        <div class="chk-profile">
+          <img id="chkCover" class="chk-cover hidden" alt="Thumbnail video" />
+          <div class="chk-meta-top">
+            <div class="chk-author" id="chkAuthor">@—</div>
+            <div class="chk-caption" id="chkCaption">—</div>
+            <div class="chk-submeta" id="chkSubmeta">—</div>
+          </div>
+        </div>
+
+        <div class="meta-grid meta-grid-3">
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="chkLblRes">Resolusi</span>
+            <span class="meta-val" id="cRes">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="chkLblFps">FPS</span>
+            <span class="meta-val" id="cFps">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="chkLblBitrate">Bitrate</span>
+            <span class="meta-val" id="cBitrate">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="chkLblCodec">Codec</span>
+            <span class="meta-val" id="cCodec">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="chkLblSize">Ukuran</span>
+            <span class="meta-val" id="cSize">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="chkLblColor">Warna</span>
+            <span class="meta-val" id="cColor">—</span>
+          </div>
+        </div>
+
+        <div class="stats-row hidden" id="chkStatsRow">
+          <div class="stat-pill"><span class="stat-k" data-i18n="stViews">Views</span><strong id="cPlays">—</strong></div>
+          <div class="stat-pill"><span class="stat-k" data-i18n="stLikes">Likes</span><strong id="cLikes">—</strong></div>
+          <div class="stat-pill"><span class="stat-k" data-i18n="stComments">Komen</span><strong id="cComments">—</strong></div>
+          <div class="stat-pill"><span class="stat-k" data-i18n="stShares">Share</span><strong id="cShares">—</strong></div>
+        </div>
+
+        <div class="vis-box" id="chkVisBox">
+          <div class="vis-head">
+            <span id="cVisLabel" class="vis-badge">—</span>
+            <span id="cSource" class="vis-source">—</span>
+          </div>
+          <p id="cVisNote" class="vis-note">—</p>
+        </div>
+      </section>
+    </div>
 
     <footer class="footer">
-      <span>ZX Uploader · v1.5.0 · Made by <a href="https://www.tiktok.com/@zx.image" target="_blank" rel="noopener noreferrer">@zx.image</a></span>
+      <span>ZX Uploader · v1.6.0 · Made by <a href="https://www.tiktok.com/@zx.image" target="_blank" rel="noopener noreferrer">@zx.image</a></span>
     </footer>
   </main>
 
@@ -147,8 +239,8 @@
     </div>
   </div>
 
-  <script src="meta.js?v=1.5.0"></script>
-  <script src="patcher.js?v=1.5.0"></script>
-  <script src="app.js?v=1.5.0"></script>
+  <script src="meta.js?v=1.6.0"></script>
+  <script src="patcher.js?v=1.6.0"></script>
+  <script src="app.js?v=1.6.0"></script>
 </body>
 </html>
