@@ -1,6 +1,6 @@
 {
   "name": "zx-uploader",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "description": "ZX Uploader \u2014 Local client-side MP4 container patcher for high-quality uploads."
 }

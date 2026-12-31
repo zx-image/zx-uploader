@@ -2,12 +2,17 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
+  const MUTE_KEY = 'zx_uploader_popup_mute_until';
+  const MUTE_MS = 24 * 60 * 60 * 1000;
+  const DEFAULT_TAG = '@zx.image #zxuploader';
 
   const I18N = {
     id: {
-      subtitle: 'Patch MP4 lokal untuk upload kualitas tinggi',
-      dropTitle: 'Pilih atau tarik video ke sini',
-      dropHint: 'Mendukung MP4 / MOV / M4V · 100% lokal di perangkat',
+      subtitle: 'Local MP4 patcher',
+      heroTitle: 'Local MP4 Patcher<br /><span class="hero-muted">For High Quality.</span>',
+      heroSub: 'Proses lokal di browser · tanpa login · tanpa watermark paksa',
+      dropTitle: 'Pilih atau tarik video',
+      dropHint: 'MP4 · MOV · M4V — diproses langsung di perangkat',
       pick: 'Pilih Video',
       reset: 'Ganti',
       lblRes: 'Resolusi',
@@ -17,23 +22,31 @@
       ready: 'Siap di-patch',
       reading: 'Membaca file video…',
       patching: 'Memodifikasi struktur MP4…',
-      done: 'Selesai! Siap di-download',
+      done: 'Selesai — siap di-download',
       failed: 'Gagal patch: ',
-      patchBtn: 'Patch Video Sekarang',
-      downloadBtn: 'Download Hasil Patch',
-      guideTitle: 'Cara Pakai (3 Langkah)',
-      studioBtn: 'Buka TikTok Studio ↗',
+      patchBtn: 'Patch Video',
+      downloadBtn: 'Download MP4',
+      guideTitle: 'Alur Singkat',
+      studioBtn: 'TikTok Studio ↗',
       steps: [
-        'Pilih file video <strong>MP4/MOV</strong> dari perangkatmu.',
-        'Tekan <strong>Patch Video Sekarang</strong> lalu <strong>Download Hasil Patch</strong>.',
-        'Upload file hasil download lewat <strong>TikTok Studio Web</strong> dengan <strong>Mode Desktop</strong> aktif di browser.'
+        '<strong>Pilih Video</strong> — Ambil file MP4/MOV dari galeri.',
+        '<strong>Patch Lokal</strong> — Tekan Patch Video lalu unduh hasilnya.',
+        '<strong>Upload</strong> — Unggah lewat TikTok Studio Web (Mode Desktop).'
       ],
-      privacy: 'Semua proses berjalan lokal di browsermu. Tidak ada file yang dikirim ke server, tidak perlu login TikTok di sini, dan tidak ada tag atau watermark tersembunyi.'
+      modalTitle: 'Video Selesai Di-patch',
+      modalDesc: 'Jika berkenan, sertakan hashtag/tag ini di caption saat upload untuk membantu pengecekan jika hasil video terkompres atau bermasalah.',
+      copyTag: 'Salin Tag',
+      copied: 'Disalin!',
+      muteLabel: 'Jangan tampilkan selama 24 jam',
+      modalStudio: 'Buka TikTok Studio ↗',
+      modalClose: 'Tutup'
     },
     en: {
-      subtitle: 'Local MP4 container patcher for high-quality uploads',
-      dropTitle: 'Select or drop a video here',
-      dropHint: 'Supports MP4 / MOV / M4V · 100% local on device',
+      subtitle: 'Local MP4 patcher',
+      heroTitle: 'Local MP4 Patcher<br /><span class="hero-muted">For High Quality.</span>',
+      heroSub: 'Runs locally in browser · no login · no forced watermark',
+      dropTitle: 'Select or drop a video',
+      dropHint: 'MP4 · MOV · M4V — processed directly on device',
       pick: 'Select Video',
       reset: 'Change',
       lblRes: 'Resolution',
@@ -42,19 +55,25 @@
       lblCodec: 'Codec',
       ready: 'Ready to patch',
       reading: 'Reading video file…',
-      patching: 'Patching MP4 structure…',
-      done: 'Done! Ready to download',
+      patching: 'Patching MP4 container…',
+      done: 'Done — ready to download',
       failed: 'Patch failed: ',
-      patchBtn: 'Patch Video Now',
-      downloadBtn: 'Download Patched Video',
-      guideTitle: 'How to Use (3 Steps)',
-      studioBtn: 'Open TikTok Studio ↗',
+      patchBtn: 'Patch Video',
+      downloadBtn: 'Download MP4',
+      guideTitle: 'Quick Flow',
+      studioBtn: 'TikTok Studio ↗',
       steps: [
-        'Choose an <strong>MP4/MOV</strong> video from your device.',
-        'Click <strong>Patch Video Now</strong> then <strong>Download Patched Video</strong>.',
-        'Upload the downloaded file on <strong>TikTok Studio Web</strong> with <strong>Desktop Mode</strong> enabled.'
+        '<strong>Select Video</strong> — Pick an MP4/MOV file from your device.',
+        '<strong>Patch Locally</strong> — Click Patch Video then download the output.',
+        '<strong>Upload</strong> — Post via TikTok Studio Web (Desktop Mode).'
       ],
-      privacy: 'Everything runs locally inside your browser. No file is uploaded to any server, no TikTok login required here, and no hidden tags or watermarks.'
+      modalTitle: 'Video Patched',
+      modalDesc: 'Optional: include this tag in your caption to help check whether your upload gets compressed or runs into issues.',
+      copyTag: 'Copy Tag',
+      copied: 'Copied!',
+      muteLabel: 'Do not show for 24 hours',
+      modalStudio: 'Open TikTok Studio ↗',
+      modalClose: 'Close'
     }
   };
 
@@ -74,6 +93,8 @@
     const t = I18N[lang];
     document.documentElement.lang = lang;
     $('subtitle').textContent = t.subtitle;
+    $('heroTitle').innerHTML = t.heroTitle;
+    $('heroSub').textContent = t.heroSub;
     $('dropTitle').textContent = t.dropTitle;
     $('dropHint').textContent = t.dropHint;
     $('btnPick').textContent = t.pick;
@@ -82,8 +103,14 @@
     $('btnDownload').textContent = t.downloadBtn;
     $('guideTitle').textContent = t.guideTitle;
     $('btnStudio').textContent = t.studioBtn;
-    $('privacyNote').textContent = t.privacy;
     $('stepsList').innerHTML = t.steps.map((s) => '<li>' + s + '</li>').join('');
+    $('modalTitle').textContent = t.modalTitle;
+    $('modalDesc').textContent = t.modalDesc;
+    $('btnCopyTag').textContent = t.copyTag;
+    $('muteLabel').textContent = t.muteLabel;
+    $('btnModalStudio').textContent = t.modalStudio;
+    $('btnModalClose').textContent = t.modalClose;
+
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const k = el.getAttribute('data-i18n');
       if (t[k]) el.textContent = t[k];
@@ -106,6 +133,59 @@
     const dot = name.lastIndexOf('.');
     const base = dot > 0 ? name.slice(0, dot) : name;
     return base + '_zx.mp4';
+  }
+
+  function isModalMuted() {
+    try {
+      const until = Number(localStorage.getItem(MUTE_KEY) || 0);
+      return Date.now() < until;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setModalMute(mute) {
+    try {
+      if (mute) {
+        localStorage.setItem(MUTE_KEY, String(Date.now() + MUTE_MS));
+      } else {
+        localStorage.removeItem(MUTE_KEY);
+      }
+    } catch (e) {}
+  }
+
+  function openTagModal() {
+    if (isModalMuted()) return;
+    $('chkMute24h').checked = false;
+    $('btnCopyTag').textContent = I18N[lang].copyTag;
+    $('tagModal').classList.remove('hidden');
+  }
+
+  function closeTagModal() {
+    if ($('chkMute24h').checked) {
+      setModalMute(true);
+    }
+    $('tagModal').classList.add('hidden');
+  }
+
+  async function copyTag() {
+    const text = DEFAULT_TAG;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+    }
+    $('btnCopyTag').textContent = I18N[lang].copied;
+    setTimeout(() => {
+      $('btnCopyTag').textContent = I18N[lang].copyTag;
+    }, 1600);
   }
 
   async function handleFile(file) {
@@ -138,7 +218,7 @@
       $('mBitrate').textContent = globalThis.ZxMeta.fmt.bitrate(meta);
       $('mCodec').textContent = meta.codec || '—';
     } catch (e) {
-      // Metadata preview is optional; user can still attempt patching
+      // Metadata preview optional
     }
   }
 
@@ -169,8 +249,10 @@
 
       const mode = res.report && res.report.containerMode ? res.report.containerMode : 'primary';
       const outSize = globalThis.ZxMeta.fmt.size(res.bytes.byteLength);
-      $('reportBox').textContent = `Engine: ZX Uploader · Mode: ${mode} · Output: ${outSize} (${patchedName})`;
+      $('reportBox').textContent = `ZX Engine · ${mode} · ${outSize} · ${patchedName}`;
       $('reportBox').classList.remove('hidden');
+
+      openTagModal();
     } catch (err) {
       stateKey = 'failed';
       const msg = err && err.message ? err.message : String(err);
@@ -209,6 +291,20 @@
   $('btnReset').addEventListener('click', resetAll);
   $('btnPatch').addEventListener('click', runPatch);
   $('btnDownload').addEventListener('click', downloadPatched);
+
+  // Modal events
+  $('btnCopyTag').addEventListener('click', copyTag);
+  $('btnModalClose').addEventListener('click', closeTagModal);
+  $('btnModalCloseX').addEventListener('click', closeTagModal);
+  $('chkMute24h').addEventListener('change', (e) => setModalMute(e.target.checked));
+  $('tagModal').addEventListener('click', (e) => {
+    if (e.target === $('tagModal')) closeTagModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('tagModal').classList.contains('hidden')) {
+      closeTagModal();
+    }
+  });
 
   ['dragenter', 'dragover'].forEach((evt) => {
     $('dropZone').addEventListener(evt, (e) => {
