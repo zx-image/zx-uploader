@@ -4,13 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>ZX Uploader — Local MP4 Patcher</title>
-  <meta name="description" content="Patch struktur MP4 secara lokal di browser sebelum di-upload lewat TikTok Studio Web mode desktop." />
-  <meta name="theme-color" content="#0a0a0c" />
+  <meta name="description" content="Pemrosesan metadata dan struktur MP4 secara lokal di browser untuk upload kualitas tinggi." />
+  <meta name="theme-color" content="#08080a" />
   <link rel="icon" type="image/png" href="assets/zx-logo.png" />
-  <link rel="stylesheet" href="style.css?v=1.2.1" />
+  <link rel="stylesheet" href="style.css?v=1.3.0" />
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
 
   <main class="shell">
     <header class="topbar">
@@ -19,109 +20,144 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <span class="brand-name">ZX Uploader</span>
-            <span class="badge-ver">v1.2</span>
+            <span class="badge-ver">v1.3</span>
           </div>
           <p id="subtitle">Local MP4 patcher</p>
         </div>
       </div>
-      <div class="lang-toggle" role="group" aria-label="Language">
-        <button id="btnLangId" class="lang-btn active" type="button">ID</button>
-        <button id="btnLangEn" class="lang-btn" type="button">EN</button>
+      <div class="topbar-right">
+        <a class="nav-studio desktop-only" href="https://www.tiktok.com/tiktokstudio/upload?from=upload" target="_blank" rel="noopener noreferrer" id="navStudio">
+          TikTok Studio ↗
+        </a>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button id="btnLangId" class="lang-btn active" type="button">ID</button>
+          <button id="btnLangEn" class="lang-btn" type="button">EN</button>
+        </div>
       </div>
     </header>
 
     <section class="hero">
-      <h1 id="heroTitle">Local MP4 Patcher<br /><span class="hero-muted">For High Quality.</span></h1>
-      <p id="heroSub">Proses lokal di browser · tanpa login · tanpa watermark paksa</p>
+      <h1 id="heroTitle" class="hero-title">
+        <span class="hero-grad-bright">Local MP4 Patcher</span><br />
+        <span class="hero-grad-soft">For High Quality.</span>
+      </h1>
+      <p id="heroSub" class="hero-sub">Pemrosesan lokal di browser · Tanpa akun · Siap untuk TikTok Studio</p>
     </section>
 
-    <section class="card drop-card" id="dropZone" tabindex="0" role="button" aria-label="Pilih video MP4 atau MOV">
-      <input type="file" id="fileInput" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden />
-      <div class="drop-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 16V4"></path>
-          <path d="m7 9 5-5 5 5"></path>
-          <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
-        </svg>
-      </div>
-      <h2 id="dropTitle">Pilih atau tarik video</h2>
-      <p id="dropHint">MP4 · MOV · M4V — diproses langsung di perangkat</p>
-      <button id="btnPick" class="btn btn-chip" type="button">Pilih Video</button>
-    </section>
+    <div class="workspace">
+      <!-- Main Patcher Column -->
+      <div class="workspace-main">
+        <section class="card drop-card" id="dropZone" tabindex="0" role="button" aria-label="Pilih video MP4 atau MOV">
+          <input type="file" id="fileInput" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden />
+          <div class="drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4"></path>
+              <path d="m7 9 5-5 5 5"></path>
+              <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+            </svg>
+          </div>
+          <h2 id="dropTitle">Pilih atau tarik video</h2>
+          <p id="dropHint">MP4 · MOV · M4V — diproses langsung di perangkat</p>
+          <button id="btnPick" class="btn btn-chip" type="button">Pilih Video</button>
+        </section>
 
-    <section class="card hidden" id="fileCard">
-      <div class="file-head">
-        <div class="file-info">
-          <div class="file-name" id="fileName">—</div>
-          <div class="file-sub" id="fileSize">—</div>
-        </div>
-        <button id="btnReset" class="btn btn-ghost" type="button">Ganti</button>
+        <section class="card hidden" id="fileCard">
+          <div class="file-head">
+            <div class="file-info">
+              <div class="file-name" id="fileName">—</div>
+              <div class="file-sub" id="fileSize">—</div>
+            </div>
+            <button id="btnReset" class="btn btn-ghost" type="button">Ganti</button>
+          </div>
+
+          <div class="meta-grid" id="metaGrid">
+            <div class="meta-item">
+              <span class="meta-label" data-i18n="lblRes">Resolusi</span>
+              <span class="meta-val" id="mRes">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label" data-i18n="lblFps">FPS</span>
+              <span class="meta-val" id="mFps">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label" data-i18n="lblBitrate">Bitrate</span>
+              <span class="meta-val" id="mBitrate">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label" data-i18n="lblCodec">Codec</span>
+              <span class="meta-val" id="mCodec">—</span>
+            </div>
+          </div>
+
+          <div class="status-box" id="statusBox">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">Siap di-patch</span>
+          </div>
+
+          <div class="actions">
+            <button id="btnPatch" class="btn btn-primary" type="button">Patch Video</button>
+            <button id="btnDownload" class="btn btn-accent hidden" type="button">Download MP4</button>
+          </div>
+
+          <div class="report hidden" id="reportBox"></div>
+        </section>
       </div>
 
-      <div class="meta-grid" id="metaGrid">
-        <div class="meta-item">
-          <span class="meta-label" data-i18n="lblRes">Resolusi</span>
-          <span class="meta-val" id="mRes">—</span>
-        </div>
-        <div class="meta-item">
-          <span class="meta-label" data-i18n="lblFps">FPS</span>
-          <span class="meta-val" id="mFps">—</span>
-        </div>
-        <div class="meta-item">
-          <span class="meta-label" data-i18n="lblBitrate">Bitrate</span>
-          <span class="meta-val" id="mBitrate">—</span>
-        </div>
-        <div class="meta-item">
-          <span class="meta-label" data-i18n="lblCodec">Codec</span>
-          <span class="meta-val" id="mCodec">—</span>
-        </div>
-      </div>
+      <!-- Secondary Info Column (becomes side panel on desktop) -->
+      <aside class="workspace-side">
+        <section class="card guide-card">
+          <div class="guide-head">
+            <h3 id="guideTitle">Alur Singkat</h3>
+            <a class="link-studio" href="https://www.tiktok.com/tiktokstudio/upload?from=upload" target="_blank" rel="noopener noreferrer" id="btnStudio">
+              TikTok Studio ↗
+            </a>
+          </div>
+          <ol class="steps" id="stepsList">
+            <li><strong>Pilih Video</strong> — Ambil file MP4/MOV dari galeri atau perangkat.</li>
+            <li><strong>Patch Lokal</strong> — Tekan Patch Video lalu unduh hasilnya.</li>
+            <li><strong>Upload</strong> — Unggah lewat TikTok Studio Web (Mode Desktop).</li>
+          </ol>
+        </section>
 
-      <div class="status-box" id="statusBox">
-        <span class="dot" id="statusDot"></span>
-        <span id="statusText">Siap di-patch</span>
-      </div>
-
-      <div class="actions">
-        <button id="btnPatch" class="btn btn-primary" type="button">Patch Video</button>
-        <button id="btnDownload" class="btn btn-accent hidden" type="button">Download MP4</button>
-      </div>
-
-      <div class="report hidden" id="reportBox"></div>
-    </section>
-
-    <section class="card guide-card">
-      <div class="guide-head">
-        <h3 id="guideTitle">Alur Singkat</h3>
-        <a class="link-studio" href="https://www.tiktok.com/tiktokstudio/upload?from=upload" target="_blank" rel="noopener noreferrer" id="btnStudio">
-          TikTok Studio ↗
-        </a>
-      </div>
-      <ol class="steps" id="stepsList">
-        <li><strong>Pilih Video</strong> — Ambil file MP4/MOV dari galeri.</li>
-        <li><strong>Patch Lokal</strong> — Tekan Patch Video lalu unduh hasilnya.</li>
-        <li><strong>Upload</strong> — Unggah lewat TikTok Studio Web (Mode Desktop).</li>
-      </ol>
-    </section>
+        <section class="card specs-card">
+          <h3 id="specsTitle">Spesifikasi</h3>
+          <div class="spec-list">
+            <div class="spec-row">
+              <span class="spec-key" id="specKey1">Pemrosesan</span>
+              <span class="spec-val" id="specVal1">100% Lokal (Browser)</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key" id="specKey2">Format</span>
+              <span class="spec-val">MP4 · MOV · M4V</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key" id="specKey3">Re-encode</span>
+              <span class="spec-val" id="specVal3">Tidak (Container only)</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key" id="specKey4">Upload Target</span>
+              <span class="spec-val">TikTok Studio Web</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
 
     <footer class="footer">
-      <span>ZX Uploader · v1.2.0 · Made by <a href="https://www.tiktok.com/@zx.image" target="_blank" rel="noopener noreferrer">@zx.image</a></span>
+      <span>ZX Uploader · v1.3.0 · Made by <a href="https://www.tiktok.com/@zx.image" target="_blank" rel="noopener noreferrer">@zx.image</a></span>
     </footer>
   </main>
 
-  <!-- Post-patch optional hashtag reminder modal (with 24h mute) -->
+  <!-- Post-patch optional hashtag reminder modal (clean, no glowing green dot) -->
   <div class="modal-backdrop hidden" id="tagModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <div class="modal-title-wrap">
-          <span class="dot ok"></span>
-          <h3 id="modalTitle">Video Selesai Di-patch</h3>
-        </div>
+        <h3 id="modalTitle">Video Selesai Di-patch</h3>
         <button id="btnModalCloseX" class="modal-x" type="button" aria-label="Tutup">×</button>
       </div>
 
       <p class="modal-desc" id="modalDesc">
-        Jika berkenan, sertakan hashtag/tag ini di caption saat upload untuk membantu pengecekan jika hasil video terkompres atau bermasalah.
+        Jika berkenan, sertakan tag ini di caption saat upload untuk membantu pengecekan jika hasil video terkompres atau bermasalah.
       </p>
 
       <div class="tag-box">
@@ -146,8 +182,8 @@
     </div>
   </div>
 
-  <script src="meta.js?v=1.2.1"></script>
-  <script src="patcher.js?v=1.2.1"></script>
-  <script src="app.js?v=1.2.1"></script>
+  <script src="meta.js?v=1.3.0"></script>
+  <script src="patcher.js?v=1.3.0"></script>
+  <script src="app.js?v=1.3.0"></script>
 </body>
 </html>
