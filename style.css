@@ -849,9 +849,9 @@ body {
 }
 
 
-/* Engine Selector (borderless, clean matte) */
+/* Engine Selector (custom in-page matte cards, 0 border, no green active radio) */
 .engine-card {
-  padding: 12px 14px;
+  padding: 13px 14px;
 }
 
 .engine-head {
@@ -859,60 +859,209 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .engine-title {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--ink);
 }
 
 .risk-badge {
   font-size: 9.5px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 2px 8px;
   border-radius: 6px;
   letter-spacing: 0.02em;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .risk-badge.safe {
-  color: var(--ok);
-  background: rgba(34, 197, 94, 0.12);
+  color: #e4e4e7;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .risk-badge.mid {
-  color: var(--warn);
+  color: #f59e0b;
   background: rgba(245, 158, 11, 0.12);
 }
 
 .risk-badge.high {
-  color: var(--accent-hover);
+  color: #f87171;
   background: rgba(220, 38, 38, 0.14);
 }
 
-.engine-select {
-  width: 100%;
+.engine-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.eng-opt {
   border: 0;
-  outline: none;
-  border-radius: 9px;
+  border-radius: 10px;
   background: #0d0d11;
-  color: var(--ink);
-  font-size: 11.5px;
-  font-weight: 500;
-  padding: 9px 11px;
+  color: var(--muted);
+  padding: 9px 10px;
+  text-align: left;
   cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, #8f8f9d 50%), linear-gradient(135deg, #8f8f9d 50%, transparent 50%);
-  background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
-  background-size: 5px 5px, 5px 5px;
-  background-repeat: no-repeat;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.eng-opt:hover {
+  background: #17171d;
+  color: #d4d4dc;
+}
+
+.eng-opt:active {
+  transform: scale(0.985);
+}
+
+.eng-opt.active {
+  background: #23232c;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.eng-opt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.eng-opt-name {
+  font-size: 11px;
+  font-weight: 650;
+  color: inherit;
+}
+
+.eng-opt-tag {
+  font-size: 8.5px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #8f8f9d;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.eng-opt.active .eng-opt-tag.safe {
+  color: #f4f4f6;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.eng-opt-tag.mid {
+  color: #d99b26;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.eng-opt-tag.high {
+  color: #e06c6c;
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.eng-opt-res {
+  font-size: 9.5px;
+  color: #6d6d7c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.eng-opt.active .eng-opt-res {
+  color: #b4b4c2;
+}
+
+/* Engine detail panel */
+.engine-detail {
+  margin-top: 9px;
+  background: #0d0d11;
+  border-radius: 10px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.engine-detail-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 10px;
+}
+
+.ed-label {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.ed-val {
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
 }
 
 .engine-desc {
-  margin-top: 7px;
+  margin-top: 3px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
   font-size: 10px;
   color: var(--muted);
-  line-height: 1.45;
+  line-height: 1.48;
+}
+
+/* WebCodecs clean tuning controls */
+.wc-opts {
+  margin-top: 8px;
+  background: #0d0d11;
+  border-radius: 10px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wc-opt-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wc-label {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.seg-group {
+  display: inline-flex;
+  background: #17171d;
+  padding: 2px;
+  border-radius: 7px;
+  gap: 2px;
+}
+
+.seg-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.seg-btn.active {
+  background: #2b2b36;
+  color: #ffffff;
 }

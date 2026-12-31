@@ -138,63 +138,109 @@
       risk: 'safe',
       riskId: 'Aman',
       riskEn: 'Safe',
-      descId: 'Memindahkan box moov ke depan dan merapikan offset tanpa menyentuh audio maupun menambahkan track.',
-      descEn: 'Moves the moov box forward and adjusts offsets without modifying audio or adding extra tracks.'
+      resId: 'Mengikuti video asli (hingga 4K / 60 fps)',
+      resEn: 'Follows source (up to 4K / 60 fps)',
+      bestId: 'Upload harian cepat & minim risiko flag',
+      bestEn: 'Fast daily uploads with lower flag risk',
+      descId: 'Memindahkan box moov ke depan dan merapikan offset serta timescale (1000) tanpa menyentuh audio maupun menambahkan track. Ukuran dan detail gambar tetap identik.',
+      descEn: 'Moves the moov box forward and normalizes offsets/timescale (1000) without touching audio or adding extra tracks. Original quality remains untouched.'
     },
     'webcodecs': {
       label: 'WebCodecs GPU',
       risk: 'safe',
       riskId: 'Aman',
       riskEn: 'Safe',
-      descId: 'Melakukan re-encode bersih menggunakan hardware GPU browser (H.264/HEVC FastStart). Butuh dukungan WebCodecs.',
-      descEn: 'Runs a clean hardware GPU re-encode inside the browser (H.264/HEVC FastStart). Requires WebCodecs support.'
+      resId: 'Pilihan 1080p (disarankan) atau 720p',
+      resEn: 'Selectable 1080p (recommended) or 720p',
+      bestId: 'Video mentahan besar / bitrate tidak stabil',
+      bestEn: 'Large raw clips or inconsistent bitrates',
+      descId: 'Melakukan re-encode bersih memakai akselerasi GPU browser (H.264/HEVC FastStart) dengan opsi kualitas (High / Crisp / Compact) dan target loudness audio. Membutuhkan browser yang mendukung WebCodecs.',
+      descEn: 'Runs a clean hardware GPU re-encode in the browser (H.264/HEVC FastStart) with selectable quality (High / Crisp / Compact) and audio loudness. Requires WebCodecs support.'
     },
     'pro-v4': {
       label: 'Pro V4',
       risk: 'mid',
       riskId: 'Sedang',
       riskEn: 'Moderate',
-      descId: 'Menyesuaikan struktur MP4 dengan tambahan silent tail audio. Risiko flag lebih rendah dari metode lama, tetap gunakan hati-hati.',
-      descEn: 'Adjusts MP4 structure with a silent audio tail. Lower flag risk than legacy methods, still use with caution.'
+      resId: 'Mengikuti video asli (1080p–4K)',
+      resEn: 'Follows source (1080p–4K)',
+      bestId: 'Eksperimen menjaga ketajaman audio & detail',
+      bestEn: 'Testing audio & detail retention',
+      descId: 'Menyesuaikan struktur kontainer MP4 dan menambahkan silent tail pada audio. Risiko deteksi umumnya lebih rendah dibanding metode tail lama, namun tetap gunakan secara wajar.',
+      descEn: 'Adjusts MP4 container layout and appends a silent audio tail. Generally lower flag risk than older tail methods, though still use moderately.'
     },
     'v4-slsr': {
       label: 'V4 SLSR',
       risk: 'high',
       riskId: 'Rawan',
       riskEn: 'Risky',
-      descId: 'Modifikasi box lanjutan pada kontainer MP4. Berpotensi terdeteksi oleh filter integritas platform.',
-      descEn: 'Advanced MP4 container box patch. May trigger platform integrity filters.'
+      resId: 'Mengikuti video asli (Box Patch)',
+      resEn: 'Follows source (Box Patch)',
+      bestId: 'Pengujian lanjutan struktur MP4',
+      bestEn: 'Advanced MP4 structure testing',
+      descId: 'Melakukan modifikasi box lanjutan pada kontainer MP4 tanpa re-encode. Lebih berisiko terdeteksi oleh filter integritas otomatis platform.',
+      descEn: 'Applies advanced MP4 container box modifications without re-encoding. Carries higher risk of triggering automated integrity filters.'
     },
     'legacy-new': {
       label: 'Legacy Tail',
       risk: 'high',
       riskId: 'Rawan',
       riskEn: 'Risky',
-      descId: 'Menyisipkan tail/recovery sample pada audio. Cukup agresif dan berisiko tinggi terkena penghapusan otomatis.',
-      descEn: 'Injects audio tail/recovery samples. Aggressive and carries higher risk of automated removal.'
+      resId: 'Mengikuti video asli (Tail Audio)',
+      resEn: 'Follows source (Audio Tail)',
+      bestId: 'Perbandingan metode arsip lama',
+      bestEn: 'Comparing older archive methods',
+      descId: 'Menyisipkan tail/recovery sample pada track audio. Metode ini cukup agresif dan berisiko tinggi terkena penghapusan atau pembatasan otomatis.',
+      descEn: 'Injects tail/recovery samples into the audio track. Aggressive and carries high risk of automated removal or restriction.'
     },
     'zx-classic': {
       label: 'ZX Classic',
       risk: 'high',
       riskId: 'Rawan',
       riskEn: 'Risky',
-      descId: 'Mesin patcher bawaan versi lama. Gunakan hanya untuk pengujian karena berisiko terdeteksi sebagai file anomali.',
-      descEn: 'Legacy built-in patcher. Use only for testing due to higher anomaly detection risk.'
+      resId: 'Mengikuti video asli (Legacy)',
+      resEn: 'Follows source (Legacy)',
+      bestId: 'Pengujian kompatibilitas versi lama',
+      bestEn: 'Legacy compatibility testing',
+      descId: 'Mesin patcher bawaan ZX versi awal. Dipertahankan sebagai opsi pembanding; gunakan hanya untuk pengujian karena berpotensi terbaca sebagai file anomali.',
+      descEn: 'Original ZX built-in patcher. Kept for comparison; use for testing only as it may be flagged as an anomalous container.'
     }
   };
+
+  let wcMaxSide = 1080;
+  let wcQuality = 'high';
+  let wcTargetLufs = 'keep';
 
   function updateEngineInfo() {
     const sel = $('engineSelect');
     const badge = $('engRiskBadge');
     const desc = $('engDesc');
+    const edRes = $('edRes');
+    const edBest = $('edBest');
+    const wcOpts = $('wcOpts');
     if (!sel || !badge || !desc) return;
-    const info = ENGINE_INFO[sel.value] || ENGINE_INFO['faststart'];
+    const engId = sel.value || 'faststart';
+    const info = ENGINE_INFO[engId] || ENGINE_INFO['faststart'];
     badge.className = 'risk-badge ' + info.risk;
     badge.textContent = lang === 'id' ? info.riskId : info.riskEn;
     desc.textContent = lang === 'id' ? info.descId : info.descEn;
+    if (edRes) edRes.textContent = lang === 'id' ? info.resId : info.resEn;
+    if (edBest) edBest.textContent = lang === 'id' ? info.bestId : info.bestEn;
+    if (wcOpts) wcOpts.classList.toggle('hidden', engId !== 'webcodecs');
+
+    document.querySelectorAll('#engineGrid .eng-opt').forEach((btn) => {
+      const isActive = btn.getAttribute('data-engine') === engId;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-checked', String(isActive));
+    });
   }
 
-
+  function selectEngine(engId) {
+    const sel = $('engineSelect');
+    if (!sel) return;
+    sel.value = engId;
+    updateEngineInfo();
+  }
 
   function setStatus(kind, text) {
     const dot = $('statusDot');
@@ -265,6 +311,11 @@
     if ($('btnCopyCheck')) $('btnCopyCheck').textContent = t.copySummary;
     if ($('cVisNote')) $('cVisNote').textContent = t.visNote;
     if ($('engTitle')) $('engTitle').textContent = lang === 'id' ? 'Engine Pemrosesan' : 'Processing Engine';
+    if ($('edLblRes')) $('edLblRes').textContent = lang === 'id' ? 'Resolusi Output' : 'Output Resolution';
+    if ($('edLblBest')) $('edLblBest').textContent = lang === 'id' ? 'Cocok Untuk' : 'Best For';
+    if ($('wcLblRes')) $('wcLblRes').textContent = lang === 'id' ? 'Resolusi' : 'Resolution';
+    if ($('wcLblQual')) $('wcLblQual').textContent = lang === 'id' ? 'Kualitas' : 'Quality';
+    if ($('wcLblAudio')) $('wcLblAudio').textContent = lang === 'id' ? 'Audio' : 'Audio';
     updateEngineInfo();
     $('modalTitle').textContent = t.modalTitle;
     $('modalDesc').textContent = t.modalDesc;
@@ -418,8 +469,17 @@
           throw new Error(lang === 'id' ? 'Browser ini tidak mendukung WebCodecs GPU.' : 'This browser does not support WebCodecs GPU.');
         }
         const analysis = anApi ? anApi.analyzeMp4Container(inputBytes) : null;
-        const plan = (anApi && analysis) ? anApi.evaluateResilienceAndPlan(analysis, {}) : {};
-        const wcOut = await wcApi.transcodeClean(inputBytes, analysis, plan, { targetLufs: 'keep' }, (p) => {
+        const plan = (anApi && analysis) ? anApi.evaluateResilienceAndPlan(analysis, { maxSide: wcMaxSide, quality: wcQuality }) : { targetMaxSide: wcMaxSide, quality: wcQuality };
+        if (plan) {
+          plan.maxSide = wcMaxSide;
+          plan.quality = wcQuality;
+        }
+        const wcOptsObj = {
+          targetLufs: wcTargetLufs === 'keep' ? 'keep' : Number(wcTargetLufs),
+          maxSide: wcMaxSide,
+          quality: wcQuality
+        };
+        const wcOut = await wcApi.transcodeClean(inputBytes, analysis, plan, wcOptsObj, (p) => {
           if (p && typeof p.progress === 'number') {
             setStatus('work', `${I18N[lang].patching} ${Math.round(p.progress * 100)}%`);
           }
@@ -614,7 +674,27 @@
   $('dropZone').addEventListener('click', () => $('fileInput').click());
   $('fileInput').addEventListener('change', (e) => handleFile(e.target.files[0]));
   $('btnReset').addEventListener('click', resetAll);
-  if ($('engineSelect')) $('engineSelect').addEventListener('change', updateEngineInfo);
+  document.querySelectorAll('#engineGrid .eng-opt').forEach((btn) => {
+    btn.addEventListener('click', () => selectEngine(btn.getAttribute('data-engine')));
+  });
+  document.querySelectorAll('#wcResGroup .seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      wcMaxSide = Number(btn.getAttribute('data-val')) || 1080;
+      document.querySelectorAll('#wcResGroup .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+  document.querySelectorAll('#wcQualGroup .seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      wcQuality = btn.getAttribute('data-val') || 'high';
+      document.querySelectorAll('#wcQualGroup .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+  document.querySelectorAll('#wcAudioGroup .seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      wcTargetLufs = btn.getAttribute('data-val') || 'keep';
+      document.querySelectorAll('#wcAudioGroup .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
   $('btnPatch').addEventListener('click', runPatch);
   $('btnDownload').addEventListener('click', downloadPatched);
 

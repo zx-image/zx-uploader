@@ -7,7 +7,7 @@
   <meta name="description" content="Pemrosesan lokal untuk upload video berkualitas tinggi di TikTok dan inspeksi metadata video TikTok." />
   <meta name="theme-color" content="#0a0a0c" />
   <link rel="icon" type="image/png" href="assets/zx-logo.png" />
-  <link rel="stylesheet" href="style.css?v=1.7.0" />
+  <link rel="stylesheet" href="style.css?v=1.8.0" />
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -20,7 +20,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <span class="brand-name">ZX Uploader</span>
-            <span class="badge-ver">v1.7</span>
+            <span class="badge-ver">v1.8</span>
           </div>
           <p id="subtitle">Local MP4 patcher</p>
         </div>
@@ -51,15 +51,97 @@
           <span class="engine-title" id="engTitle">Engine Pemrosesan</span>
           <span class="risk-badge safe" id="engRiskBadge">Aman</span>
         </div>
-        <select id="engineSelect" class="engine-select" aria-label="Pilih Engine">
-          <option value="faststart">FastStart — Container Reorder (Aman)</option>
-          <option value="webcodecs">WebCodecs GPU — Clean Re-encode (Aman)</option>
-          <option value="pro-v4">Pro V4 — Silent Audio Tail (Sedang)</option>
-          <option value="v4-slsr">V4 SLSR — Box Patch (Rawan)</option>
-          <option value="legacy-new">Legacy Tail — Sample Recovery (Rawan)</option>
-          <option value="zx-classic">ZX Classic — Legacy Patcher (Rawan)</option>
-        </select>
-        <p class="engine-desc" id="engDesc">Memindahkan box moov ke depan dan merapikan offset tanpa menyentuh audio maupun menambahkan track.</p>
+
+        <input type="hidden" id="engineSelect" value="faststart" />
+
+        <div class="engine-grid" id="engineGrid" role="radiogroup" aria-label="Pilih Engine">
+          <button type="button" class="eng-opt active" data-engine="faststart" role="radio" aria-checked="true">
+            <div class="eng-opt-top">
+              <span class="eng-opt-name">FastStart</span>
+              <span class="eng-opt-tag safe">Aman</span>
+            </div>
+            <span class="eng-opt-res">Asli (hingga 4K 60fps)</span>
+          </button>
+
+          <button type="button" class="eng-opt" data-engine="webcodecs" role="radio" aria-checked="false">
+            <div class="eng-opt-top">
+              <span class="eng-opt-name">WebCodecs GPU</span>
+              <span class="eng-opt-tag safe">Aman</span>
+            </div>
+            <span class="eng-opt-res">1080p / 720p</span>
+          </button>
+
+          <button type="button" class="eng-opt" data-engine="pro-v4" role="radio" aria-checked="false">
+            <div class="eng-opt-top">
+              <span class="eng-opt-name">Pro V4</span>
+              <span class="eng-opt-tag mid">Sedang</span>
+            </div>
+            <span class="eng-opt-res">Asli (1080p–4K)</span>
+          </button>
+
+          <button type="button" class="eng-opt" data-engine="v4-slsr" role="radio" aria-checked="false">
+            <div class="eng-opt-top">
+              <span class="eng-opt-name">V4 SLSR</span>
+              <span class="eng-opt-tag high">Rawan</span>
+            </div>
+            <span class="eng-opt-res">Asli (Box Patch)</span>
+          </button>
+
+          <button type="button" class="eng-opt" data-engine="legacy-new" role="radio" aria-checked="false">
+            <div class="eng-opt-top">
+              <span class="eng-opt-name">Legacy Tail</span>
+              <span class="eng-opt-tag high">Rawan</span>
+            </div>
+            <span class="eng-opt-res">Asli (Tail Audio)</span>
+          </button>
+
+          <button type="button" class="eng-opt" data-engine="zx-classic" role="radio" aria-checked="false">
+            <div class="eng-opt-top">
+              <span class="eng-opt-name">ZX Classic</span>
+              <span class="eng-opt-tag high">Rawan</span>
+            </div>
+            <span class="eng-opt-res">Asli (Legacy)</span>
+          </button>
+        </div>
+
+        <div class="engine-detail" id="engDetail">
+          <div class="engine-detail-row">
+            <span class="ed-label" id="edLblRes">Resolusi Output</span>
+            <span class="ed-val" id="edRes">Mengikuti video asli (hingga 4K / 60 fps)</span>
+          </div>
+          <div class="engine-detail-row">
+            <span class="ed-label" id="edLblBest">Cocok Untuk</span>
+            <span class="ed-val" id="edBest">Upload harian cepat dan minim risiko flag</span>
+          </div>
+          <p class="engine-desc" id="engDesc">Memindahkan box moov ke depan dan merapikan offset tanpa menyentuh audio maupun menambahkan track.</p>
+        </div>
+
+        <!-- Optional clean WebCodecs GPU tuning panel (only visible when WebCodecs GPU is selected) -->
+        <div class="wc-opts hidden" id="wcOpts">
+          <div class="wc-opt-group">
+            <span class="wc-label" id="wcLblRes">Resolusi</span>
+            <div class="seg-group" id="wcResGroup">
+              <button type="button" class="seg-btn active" data-val="1080">1080p</button>
+              <button type="button" class="seg-btn" data-val="720">720p</button>
+            </div>
+          </div>
+          <div class="wc-opt-group">
+            <span class="wc-label" id="wcLblQual">Kualitas</span>
+            <div class="seg-group" id="wcQualGroup">
+              <button type="button" class="seg-btn active" data-val="high">High</button>
+              <button type="button" class="seg-btn" data-val="crisp">Crisp</button>
+              <button type="button" class="seg-btn" data-val="compact">Compact</button>
+            </div>
+          </div>
+          <div class="wc-opt-group">
+            <span class="wc-label" id="wcLblAudio">Audio</span>
+            <div class="seg-group" id="wcAudioGroup">
+              <button type="button" class="seg-btn active" data-val="keep">Asli</button>
+              <button type="button" class="seg-btn" data-val="-14">-14 LUFS</button>
+              <button type="button" class="seg-btn" data-val="-16">-16 LUFS</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="card drop-card" id="dropZone" tabindex="0" role="button" aria-label="Pilih video MP4 atau MOV">
@@ -220,7 +302,7 @@
     </div>
 
     <footer class="footer">
-      <span>ZX Uploader · v1.7.0 · Made by <a href="https://www.tiktok.com/@zx.image" target="_blank" rel="noopener noreferrer">@zx.image</a></span>
+      <span>ZX Uploader · v1.8.0 · Made by <a href="https://www.tiktok.com/@zx.image" target="_blank" rel="noopener noreferrer">@zx.image</a></span>
     </footer>
   </main>
 
@@ -258,17 +340,17 @@
     </div>
   </div>
 
-  <script src="meta.js?v=1.7.0"></script>
-  <script src="patcher.js?v=1.7.0"></script>
-  <script src="engines/analyzer.js?v=1.7.0"></script>
-  <script src="engines/faststart.js?v=1.7.0"></script>
-  <script src="engines/webcodecs.js?v=1.7.0"></script>
-  <script src="engines/v4-slsr.js?v=1.7.0"></script>
-  <script src="engines/pro-v4.js?v=1.7.0"></script>
-  <script src="engines/legacy-utils.js?v=1.7.0"></script>
-  <script src="engines/legacy-inspector.js?v=1.7.0"></script>
-  <script src="engines/legacy-validator.js?v=1.7.0"></script>
-  <script src="engines/legacy-new.js?v=1.7.0"></script>
-  <script src="app.js?v=1.7.0"></script>
+  <script src="meta.js?v=1.8.0"></script>
+  <script src="patcher.js?v=1.8.0"></script>
+  <script src="engines/analyzer.js?v=1.8.0"></script>
+  <script src="engines/faststart.js?v=1.8.0"></script>
+  <script src="engines/webcodecs.js?v=1.8.0"></script>
+  <script src="engines/v4-slsr.js?v=1.8.0"></script>
+  <script src="engines/pro-v4.js?v=1.8.0"></script>
+  <script src="engines/legacy-utils.js?v=1.8.0"></script>
+  <script src="engines/legacy-inspector.js?v=1.8.0"></script>
+  <script src="engines/legacy-validator.js?v=1.8.0"></script>
+  <script src="engines/legacy-new.js?v=1.8.0"></script>
+  <script src="app.js?v=1.8.0"></script>
 </body>
 </html>
