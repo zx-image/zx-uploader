@@ -9,7 +9,6 @@
   const I18N = {
     id: {
       subtitle: 'Local MP4 patcher',
-      navStudio: 'TikTok Studio ↗',
       heroTitle: '<span class="hero-grad-bright">Local MP4 Patcher</span><br /><span class="hero-grad-soft">For High Quality.</span>',
       heroSub: 'Pemrosesan lokal untuk upload video berkualitas tinggi di TikTok.',
       dropTitle: 'Pilih atau tarik video',
@@ -28,14 +27,12 @@
       patchBtn: 'Patch Video',
       downloadBtn: 'Download MP4',
       guideTitle: 'Alur Singkat',
-      studioBtn: 'Studio ↗',
+      studioBtn: 'TikTok Studio ↗',
       steps: [
-        '<strong>Pilih Video</strong> — Ambil file MP4/MOV dari perangkat.',
-        '<strong>Patch Lokal</strong> — Tekan Patch Video lalu unduh hasil.',
-        '<strong>Upload</strong> — Unggah lewat TikTok Studio Web.'
+        '<strong>Pilih Video</strong> — Ambil file MP4/MOV dari galeri.',
+        '<strong>Patch Lokal</strong> — Tekan Patch Video lalu unduh hasilnya.',
+        '<strong>Upload</strong> — Unggah lewat TikTok Studio Web (Mode Desktop).'
       ],
-      aboutTitle: 'Tentang Local MP4 Patcher',
-      aboutDesc: 'ZX Uploader menyesuaikan struktur kontainer MP4/MOV secara langsung di memori browser tanpa proses re-encode maupun pengiriman file ke server, sehingga detail asli video tetap terjaga saat diunggah melalui TikTok Studio Web.',
       modalTitle: 'Video Selesai Di-patch',
       modalDesc: 'Jika berkenan, sertakan tag ini di caption saat upload untuk membantu pengecekan jika hasil video terkompres atau bermasalah.',
       copyTag: 'Salin Tag',
@@ -46,9 +43,8 @@
     },
     en: {
       subtitle: 'Local MP4 patcher',
-      navStudio: 'TikTok Studio ↗',
       heroTitle: '<span class="hero-grad-bright">Local MP4 Patcher</span><br /><span class="hero-grad-soft">For High Quality.</span>',
-      heroSub: 'Local container processing for high-quality TikTok video uploads.',
+      heroSub: 'Local processing for high-quality TikTok video uploads.',
       dropTitle: 'Select or drop a video',
       dropHint: 'MP4 · MOV · M4V — processed directly on device',
       pick: 'Select Video',
@@ -65,14 +61,12 @@
       patchBtn: 'Patch Video',
       downloadBtn: 'Download MP4',
       guideTitle: 'Quick Flow',
-      studioBtn: 'Studio ↗',
+      studioBtn: 'TikTok Studio ↗',
       steps: [
-        '<strong>Select Video</strong> — Pick an MP4/MOV file from device.',
-        '<strong>Patch Locally</strong> — Click Patch Video then download.',
-        '<strong>Upload</strong> — Post via TikTok Studio Web.'
+        '<strong>Select Video</strong> — Pick an MP4/MOV file from your device.',
+        '<strong>Patch Locally</strong> — Click Patch Video then download the output.',
+        '<strong>Upload</strong> — Post via TikTok Studio Web (Desktop Mode).'
       ],
-      aboutTitle: 'About Local MP4 Patcher',
-      aboutDesc: 'ZX Uploader adjusts MP4/MOV container structure directly inside browser memory with no re-encoding and no server uploads, helping preserve original video detail when posting via TikTok Studio Web.',
       modalTitle: 'Video Patched',
       modalDesc: 'Optional: include this tag in your caption to help check whether your upload gets compressed or runs into issues.',
       copyTag: 'Copy Tag',
@@ -99,7 +93,6 @@
     const t = I18N[lang];
     document.documentElement.lang = lang;
     $('subtitle').textContent = t.subtitle;
-    $('navStudio').textContent = t.navStudio;
     $('heroTitle').innerHTML = t.heroTitle;
     $('heroSub').textContent = t.heroSub;
     $('dropTitle').textContent = t.dropTitle;
@@ -109,10 +102,8 @@
     $('btnPatch').textContent = t.patchBtn;
     $('btnDownload').textContent = t.downloadBtn;
     $('guideTitle').textContent = t.guideTitle;
-    if ($('btnStudio')) $('btnStudio').textContent = t.studioBtn;
+    $('btnStudio').textContent = t.studioBtn;
     $('stepsList').innerHTML = t.steps.map((s) => '<li>' + s + '</li>').join('');
-    $('aboutTitle').textContent = t.aboutTitle;
-    $('aboutDesc').textContent = t.aboutDesc;
     $('modalTitle').textContent = t.modalTitle;
     $('modalDesc').textContent = t.modalDesc;
     $('btnCopyTag').textContent = t.copyTag;
