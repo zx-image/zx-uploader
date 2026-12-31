@@ -50,8 +50,13 @@
       stLikes: 'Likes',
       stComments: 'Komen',
       stShares: 'Share',
-      visPublic: 'Indikasi: Publik / Normal',
-      visReview: 'Indikasi: Perlu Dicek',
+      visPublic: 'Shadowban = No',
+      visReview: 'Shadowban = Yes',
+      visChipPublic: 'Publik',
+      visChipReview: 'Dibatasi',
+      visNote: 'Shadowban adalah tanda bahwa video mengalami masalah atau pelanggaran terhadap pedoman komunitas, yang dapat menyebabkan pembatasan jangkauan video ke akun lain dan tidak diluncurkan ke FYP.',
+      copySummary: 'Salin Ringkasan',
+      summaryCopied: 'Tersalin!',
       modalTitle: 'Video Selesai Di-patch',
       modalDesc: 'Jika berkenan, sertakan tag ini di caption saat upload untuk membantu pengecekan jika hasil video terkompres atau bermasalah.',
       copyTag: 'Salin Tag',
@@ -103,8 +108,13 @@
       stLikes: 'Likes',
       stComments: 'Comments',
       stShares: 'Shares',
-      visPublic: 'Indication: Public / Normal',
-      visReview: 'Indication: Needs Review',
+      visPublic: 'Shadowban = No',
+      visReview: 'Shadowban = Yes',
+      visChipPublic: 'Public',
+      visChipReview: 'Limited',
+      visNote: 'A shadowban indicates that a video may have community guideline issues or violations, which can restrict its reach to other accounts and prevent it from appearing on the FYP.',
+      copySummary: 'Copy Summary',
+      summaryCopied: 'Copied!',
       modalTitle: 'Video Patched',
       modalDesc: 'Optional: include this tag in your caption to help check whether your upload gets compressed or runs into issues.',
       copyTag: 'Copy Tag',
@@ -120,6 +130,7 @@
   let patchedUrl = null;
   let patchedName = '';
   let stateKey = 'ready';
+  let lastCheckSummary = '';
 
   function setStatus(kind, text) {
     const dot = $('statusDot');
@@ -187,6 +198,8 @@
     $('chkSub').textContent = t.chkSub;
     $('btnPasteUrl').textContent = t.paste;
     $('btnCheck').textContent = t.checkBtn;
+    if ($('btnCopyCheck')) $('btnCopyCheck').textContent = t.copySummary;
+    if ($('cVisNote')) $('cVisNote').textContent = t.visNote;
     $('modalTitle').textContent = t.modalTitle;
     $('modalDesc').textContent = t.modalDesc;
     $('btnCopyTag').textContent = t.copyTag;
@@ -425,11 +438,23 @@
 
       const vis = v.visibility || {};
       const badge = $('cVisLabel');
-      const isWarn = vis.status === 'review';
-      badge.textContent = isWarn ? I18N[lang].visReview : I18N[lang].visPublic;
-      badge.className = 'vis-badge' + (isWarn ? ' warn' : '');
-      $('cSource').textContent = data.cached ? `${data.source} · cache` : data.source;
-      $('cVisNote').textContent = vis.note || '';
+      const chip = $('cVisChip');
+      const isShadowban = vis.status === 'review';
+      badge.textContent = isShadowban ? I18N[lang].visReview : I18N[lang].visPublic;
+      badge.className = 'vis-badge' + (isShadowban ? ' danger' : '');
+      if (chip) chip.textContent = isShadowban ? I18N[lang].visChipReview : I18N[lang].visChipPublic;
+      $('cVisNote').textContent = I18N[lang].visNote;
+
+      lastCheckSummary = [
+        `Akun: ${$('chkAuthor').textContent}`,
+        `Resolusi: ${$('cRes').textContent}`,
+        `FPS: ${$('cFps').textContent}`,
+        `Bitrate: ${$('cBitrate').textContent}`,
+        `Codec: ${$('cCodec').textContent}`,
+        `Ukuran: ${$('cSize').textContent}`,
+        `Warna: ${$('cColor').textContent}`,
+        `Status: ${badge.textContent}`
+      ].join(' | ');
 
       $('chkStatusBox').classList.add('hidden');
       $('chkResultCard').classList.remove('hidden');
@@ -450,6 +475,27 @@
     }
   }
 
+  async function copyCheckSummary() {
+    if (!lastCheckSummary) return;
+    try {
+      await navigator.clipboard.writeText(lastCheckSummary);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = lastCheckSummary;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch {}
+      ta.remove();
+    }
+    const btn = $('btnCopyCheck');
+    if (btn) {
+      btn.textContent = I18N[lang].summaryCopied;
+      setTimeout(() => { btn.textContent = I18N[lang].copySummary; }, 1600);
+    }
+  }
+
   // Events
   $('tabPatcher').addEventListener('click', () => switchTab('patcher'));
   $('tabChecker').addEventListener('click', () => switchTab('checker'));
@@ -465,6 +511,7 @@
   // Checker events
   $('checkerForm').addEventListener('submit', runCheck);
   $('btnPasteUrl').addEventListener('click', pasteUrl);
+  if ($('btnCopyCheck')) $('btnCopyCheck').addEventListener('click', copyCheckSummary);
 
   // Modal events
   $('btnCopyTag').addEventListener('click', copyTag);

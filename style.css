@@ -809,24 +809,41 @@ body {
 }
 
 .vis-badge {
-  font-size: 10.5px;
-  font-weight: 650;
+  font-size: 11.5px;
+  font-weight: 700;
   color: var(--ok);
+  letter-spacing: -0.01em;
 }
 
-.vis-badge.warn {
-  color: var(--warn);
+.vis-badge.danger {
+  color: var(--accent);
 }
 
-.vis-source {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+.vis-chip {
   font-size: 9.5px;
+  font-weight: 600;
   color: var(--muted);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2px 8px;
+  border-radius: 6px;
 }
 
 .vis-note {
-  margin-top: 4px;
+  margin-top: 7px;
   font-size: 10px;
   color: var(--muted);
-  line-height: 1.45;
+  line-height: 1.5;
+}
+
+.vis-actions {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.vis-btn {
+  padding: 5px 11px;
+  font-size: 10px;
 }
