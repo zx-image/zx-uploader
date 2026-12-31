@@ -11,7 +11,7 @@
       subtitle: 'Local MP4 patcher',
       navStudio: 'TikTok Studio ↗',
       heroTitle: '<span class="hero-grad-bright">Local MP4 Patcher</span><br /><span class="hero-grad-soft">For High Quality.</span>',
-      heroSub: 'Pemrosesan lokal di browser · Tanpa akun · Siap untuk TikTok Studio',
+      heroSub: 'Pemrosesan lokal untuk upload video berkualitas tinggi di TikTok.',
       dropTitle: 'Pilih atau tarik video',
       dropHint: 'MP4 · MOV · M4V — diproses langsung di perangkat',
       pick: 'Pilih Video',
@@ -28,19 +28,14 @@
       patchBtn: 'Patch Video',
       downloadBtn: 'Download MP4',
       guideTitle: 'Alur Singkat',
-      studioBtn: 'TikTok Studio ↗',
+      studioBtn: 'Studio ↗',
       steps: [
-        '<strong>Pilih Video</strong> — Ambil file MP4/MOV dari galeri atau perangkat.',
-        '<strong>Patch Lokal</strong> — Tekan Patch Video lalu unduh hasilnya.',
-        '<strong>Upload</strong> — Unggah lewat TikTok Studio Web (Mode Desktop).'
+        '<strong>Pilih Video</strong> — Ambil file MP4/MOV dari perangkat.',
+        '<strong>Patch Lokal</strong> — Tekan Patch Video lalu unduh hasil.',
+        '<strong>Upload</strong> — Unggah lewat TikTok Studio Web.'
       ],
-      specsTitle: 'Spesifikasi',
-      specKey1: 'Pemrosesan',
-      specVal1: '100% Lokal (Browser)',
-      specKey2: 'Format',
-      specKey3: 'Re-encode',
-      specVal3: 'Tidak (Container only)',
-      specKey4: 'Upload Target',
+      aboutTitle: 'Tentang Local MP4 Patcher',
+      aboutDesc: 'ZX Uploader menyesuaikan struktur kontainer MP4/MOV secara langsung di memori browser tanpa proses re-encode maupun pengiriman file ke server, sehingga detail asli video tetap terjaga saat diunggah melalui TikTok Studio Web.',
       modalTitle: 'Video Selesai Di-patch',
       modalDesc: 'Jika berkenan, sertakan tag ini di caption saat upload untuk membantu pengecekan jika hasil video terkompres atau bermasalah.',
       copyTag: 'Salin Tag',
@@ -53,7 +48,7 @@
       subtitle: 'Local MP4 patcher',
       navStudio: 'TikTok Studio ↗',
       heroTitle: '<span class="hero-grad-bright">Local MP4 Patcher</span><br /><span class="hero-grad-soft">For High Quality.</span>',
-      heroSub: 'Client-side processing · No account required · Ready for TikTok Studio',
+      heroSub: 'Local container processing for high-quality TikTok video uploads.',
       dropTitle: 'Select or drop a video',
       dropHint: 'MP4 · MOV · M4V — processed directly on device',
       pick: 'Select Video',
@@ -70,19 +65,14 @@
       patchBtn: 'Patch Video',
       downloadBtn: 'Download MP4',
       guideTitle: 'Quick Flow',
-      studioBtn: 'TikTok Studio ↗',
+      studioBtn: 'Studio ↗',
       steps: [
-        '<strong>Select Video</strong> — Pick an MP4/MOV file from your device.',
-        '<strong>Patch Locally</strong> — Click Patch Video then download the output.',
-        '<strong>Upload</strong> — Post via TikTok Studio Web (Desktop Mode).'
+        '<strong>Select Video</strong> — Pick an MP4/MOV file from device.',
+        '<strong>Patch Locally</strong> — Click Patch Video then download.',
+        '<strong>Upload</strong> — Post via TikTok Studio Web.'
       ],
-      specsTitle: 'Specifications',
-      specKey1: 'Processing',
-      specVal1: 'Local (In-browser)',
-      specKey2: 'Formats',
-      specKey3: 'Re-encoding',
-      specVal3: 'None (Container only)',
-      specKey4: 'Upload Target',
+      aboutTitle: 'About Local MP4 Patcher',
+      aboutDesc: 'ZX Uploader adjusts MP4/MOV container structure directly inside browser memory with no re-encoding and no server uploads, helping preserve original video detail when posting via TikTok Studio Web.',
       modalTitle: 'Video Patched',
       modalDesc: 'Optional: include this tag in your caption to help check whether your upload gets compressed or runs into issues.',
       copyTag: 'Copy Tag',
@@ -121,13 +111,8 @@
     $('guideTitle').textContent = t.guideTitle;
     $('btnStudio').textContent = t.studioBtn;
     $('stepsList').innerHTML = t.steps.map((s) => '<li>' + s + '</li>').join('');
-    $('specsTitle').textContent = t.specsTitle;
-    $('specKey1').textContent = t.specKey1;
-    $('specVal1').textContent = t.specVal1;
-    $('specKey2').textContent = t.specKey2;
-    $('specKey3').textContent = t.specKey3;
-    $('specVal3').textContent = t.specVal3;
-    $('specKey4').textContent = t.specKey4;
+    $('aboutTitle').textContent = t.aboutTitle;
+    $('aboutDesc').textContent = t.aboutDesc;
     $('modalTitle').textContent = t.modalTitle;
     $('modalDesc').textContent = t.modalDesc;
     $('btnCopyTag').textContent = t.copyTag;

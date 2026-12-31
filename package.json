@@ -1,6 +1,6 @@
 {
   "name": "zx-uploader",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
-  "description": "ZX Uploader \u2014 Client-side MP4 container patcher for high-quality uploads."
+  "description": "ZX Uploader \u2014 Client-side MP4 container patcher for high-quality TikTok uploads."
 }
