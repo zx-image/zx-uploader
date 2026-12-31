@@ -53,6 +53,7 @@
       visPublic: 'Shadowban = No',
       visReview: 'Shadowban = Yes',
       visChipPublic: 'Publik',
+      visChipNew: 'Baru Diunggah',
       visChipReview: 'Dibatasi',
       visNote: 'Shadowban adalah tanda bahwa video mengalami masalah atau pelanggaran terhadap pedoman komunitas, yang dapat menyebabkan pembatasan jangkauan video ke akun lain dan tidak diluncurkan ke FYP.',
       copySummary: 'Salin Ringkasan',
@@ -111,6 +112,7 @@
       visPublic: 'Shadowban = No',
       visReview: 'Shadowban = Yes',
       visChipPublic: 'Public',
+      visChipNew: 'Just Posted',
       visChipReview: 'Limited',
       visNote: 'A shadowban indicates that a video may have community guideline issues or violations, which can restrict its reach to other accounts and prevent it from appearing on the FYP.',
       copySummary: 'Copy Summary',
@@ -135,75 +137,57 @@
   const ENGINE_INFO = {
     'faststart': {
       label: 'FastStart',
-      risk: 'safe',
-      riskId: 'Aman',
-      riskEn: 'Safe',
       resId: 'Mengikuti video asli (hingga 4K / 60 fps)',
       resEn: 'Follows source (up to 4K / 60 fps)',
-      bestId: 'Upload harian cepat & minim risiko flag',
-      bestEn: 'Fast daily uploads with lower flag risk',
-      descId: 'Memindahkan box moov ke depan dan merapikan offset serta timescale (1000) tanpa menyentuh audio maupun menambahkan track. Ukuran dan detail gambar tetap identik.',
-      descEn: 'Moves the moov box forward and normalizes offsets/timescale (1000) without touching audio or adding extra tracks. Original quality remains untouched.'
+      bestId: 'Upload cepat tanpa re-encode',
+      bestEn: 'Fast upload without re-encoding',
+      descId: 'Memindahkan box moov ke depan serta merapikan offset dan timescale (1000) tanpa menyentuh audio maupun re-encode video.',
+      descEn: 'Moves the moov box forward and normalizes offsets/timescale (1000) without modifying audio or re-encoding video.'
     },
     'webcodecs': {
       label: 'WebCodecs GPU',
-      risk: 'safe',
-      riskId: 'Aman',
-      riskEn: 'Safe',
       resId: 'Pilihan 1080p (disarankan) atau 720p',
       resEn: 'Selectable 1080p (recommended) or 720p',
-      bestId: 'Video mentahan besar / bitrate tidak stabil',
-      bestEn: 'Large raw clips or inconsistent bitrates',
-      descId: 'Melakukan re-encode bersih memakai akselerasi GPU browser (H.264/HEVC FastStart) dengan opsi kualitas (High / Crisp / Compact) dan target loudness audio. Membutuhkan browser yang mendukung WebCodecs.',
-      descEn: 'Runs a clean hardware GPU re-encode in the browser (H.264/HEVC FastStart) with selectable quality (High / Crisp / Compact) and audio loudness. Requires WebCodecs support.'
+      bestId: 'Video mentahan besar / bitrate tinggi',
+      bestEn: 'Large raw clips / high bitrates',
+      descId: 'Melakukan re-encode memakai akselerasi GPU browser (H.264/HEVC FastStart) dengan opsi kualitas dan loudness audio.',
+      descEn: 'Re-encodes using browser GPU acceleration (H.264/HEVC FastStart) with selectable quality and audio loudness.'
     },
     'pro-v4': {
       label: 'Pro V4',
-      risk: 'mid',
-      riskId: 'Sedang',
-      riskEn: 'Moderate',
       resId: 'Mengikuti video asli (1080p–4K)',
       resEn: 'Follows source (1080p–4K)',
-      bestId: 'Eksperimen menjaga ketajaman audio & detail',
-      bestEn: 'Testing audio & detail retention',
-      descId: 'Menyesuaikan struktur kontainer MP4 dan menambahkan silent tail pada audio. Risiko deteksi umumnya lebih rendah dibanding metode tail lama, namun tetap gunakan secara wajar.',
-      descEn: 'Adjusts MP4 container layout and appends a silent audio tail. Generally lower flag risk than older tail methods, though still use moderately.'
+      bestId: 'Penyesuaian kontainer & audio tail',
+      bestEn: 'Container & audio tail adjustment',
+      descId: 'Menyesuaikan struktur kontainer MP4 dan menambahkan silent tail pada audio tanpa melakukan re-encode gambar.',
+      descEn: 'Adjusts MP4 container structure and appends a silent audio tail without re-encoding the video stream.'
     },
     'v4-slsr': {
       label: 'V4 SLSR',
-      risk: 'high',
-      riskId: 'Rawan',
-      riskEn: 'Risky',
       resId: 'Mengikuti video asli (Box Patch)',
       resEn: 'Follows source (Box Patch)',
-      bestId: 'Pengujian lanjutan struktur MP4',
-      bestEn: 'Advanced MP4 structure testing',
-      descId: 'Melakukan modifikasi box lanjutan pada kontainer MP4 tanpa re-encode. Lebih berisiko terdeteksi oleh filter integritas otomatis platform.',
-      descEn: 'Applies advanced MP4 container box modifications without re-encoding. Carries higher risk of triggering automated integrity filters.'
+      bestId: 'Modifikasi struktur box MP4',
+      bestEn: 'MP4 container box modification',
+      descId: 'Melakukan modifikasi box pada kontainer MP4 secara langsung di browser tanpa re-encode.',
+      descEn: 'Modifies MP4 container boxes directly in the browser without re-encoding.'
     },
     'legacy-new': {
       label: 'Legacy Tail',
-      risk: 'high',
-      riskId: 'Rawan',
-      riskEn: 'Risky',
       resId: 'Mengikuti video asli (Tail Audio)',
       resEn: 'Follows source (Audio Tail)',
-      bestId: 'Perbandingan metode arsip lama',
-      bestEn: 'Comparing older archive methods',
-      descId: 'Menyisipkan tail/recovery sample pada track audio. Metode ini cukup agresif dan berisiko tinggi terkena penghapusan atau pembatasan otomatis.',
-      descEn: 'Injects tail/recovery samples into the audio track. Aggressive and carries high risk of automated removal or restriction.'
+      bestId: 'Penyisipan sample pada track audio',
+      bestEn: 'Audio track sample insertion',
+      descId: 'Menyisipkan tail/recovery sample pada track audio sambil mempertahankan data video asli.',
+      descEn: 'Appends tail/recovery samples to the audio track while keeping the original video stream intact.'
     },
     'zx-classic': {
       label: 'ZX Classic',
-      risk: 'high',
-      riskId: 'Rawan',
-      riskEn: 'Risky',
       resId: 'Mengikuti video asli (Legacy)',
       resEn: 'Follows source (Legacy)',
-      bestId: 'Pengujian kompatibilitas versi lama',
-      bestEn: 'Legacy compatibility testing',
-      descId: 'Mesin patcher bawaan ZX versi awal. Dipertahankan sebagai opsi pembanding; gunakan hanya untuk pengujian karena berpotensi terbaca sebagai file anomali.',
-      descEn: 'Original ZX built-in patcher. Kept for comparison; use for testing only as it may be flagged as an anomalous container.'
+      bestId: 'Metode kontainer ZX versi awal',
+      bestEn: 'Original ZX container method',
+      descId: 'Mesin pemroses kontainer MP4 bawaan ZX versi awal yang berjalan penuh di memori browser.',
+      descEn: 'Original built-in ZX MP4 container processor running fully inside browser memory.'
     }
   };
 
@@ -213,16 +197,13 @@
 
   function updateEngineInfo() {
     const sel = $('engineSelect');
-    const badge = $('engRiskBadge');
     const desc = $('engDesc');
     const edRes = $('edRes');
     const edBest = $('edBest');
     const wcOpts = $('wcOpts');
-    if (!sel || !badge || !desc) return;
+    if (!sel || !desc) return;
     const engId = sel.value || 'faststart';
     const info = ENGINE_INFO[engId] || ENGINE_INFO['faststart'];
-    badge.className = 'risk-badge ' + info.risk;
-    badge.textContent = lang === 'id' ? info.riskId : info.riskEn;
     desc.textContent = lang === 'id' ? info.descId : info.descEn;
     if (edRes) edRes.textContent = lang === 'id' ? info.resId : info.resEn;
     if (edBest) edBest.textContent = lang === 'id' ? info.bestId : info.bestEn;
@@ -611,7 +592,11 @@
       const isShadowban = vis.status === 'review';
       badge.textContent = isShadowban ? I18N[lang].visReview : I18N[lang].visPublic;
       badge.className = 'vis-badge' + (isShadowban ? ' danger' : '');
-      if (chip) chip.textContent = isShadowban ? I18N[lang].visChipReview : I18N[lang].visChipPublic;
+      if (chip) {
+        if (isShadowban) chip.textContent = I18N[lang].visChipReview;
+        else if (vis.tag === 'new') chip.textContent = I18N[lang].visChipNew;
+        else chip.textContent = I18N[lang].visChipPublic;
+      }
       $('cVisNote').textContent = I18N[lang].visNote;
 
       lastCheckSummary = [

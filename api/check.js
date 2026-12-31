@@ -276,12 +276,28 @@ async function fetchFromTikwm(url) {
 
   // Build honest visibility indicator (estimate, not official TikTok shadowban flag)
   const playCount = Number(d.play_count || 0);
+  const createTimeSec = Number(d.create_time || 0);
+  const ageHours = createTimeSec > 0 ? (Date.now() / 1000 - createTimeSec) / 3600 : null;
+  const isNewUpload = ageHours !== null && ageHours >= 0 && ageHours < 24;
+
   const flags = [];
   let visibility = 'public';
+  let statusTag = 'public'; // 'public' | 'new' | 'review'
   if (d.is_ad) flags.push('Konten promosi / iklan');
   if (playCount === 0 && duration > 0) {
-    visibility = 'review';
-    flags.push('Tayangan masih 0 (baru diunggah atau berpotensi dibatasi)');
+    if (isNewUpload) {
+      visibility = 'public';
+      statusTag = 'new';
+      flags.push('Video baru diunggah (< 24 jam), tayangan belum tersinkron');
+    } else if (ageHours !== null && ageHours >= 24) {
+      visibility = 'review';
+      statusTag = 'review';
+      flags.push('Tayangan masih 0 setelah > 24 jam (berpotensi dibatasi)');
+    } else {
+      visibility = 'public';
+      statusTag = 'new';
+      flags.push('Video dapat diakses publik; tayangan mungkin belum tersinkron');
+    }
   } else {
     flags.push('Video dapat diakses publik tanpa login');
   }
@@ -321,6 +337,7 @@ async function fetchFromTikwm(url) {
       },
       visibility: {
         status: visibility,
+        tag: statusTag,
         note: 'Indikasi berdasarkan aksesibilitas publik (TikTok tidak menyediakan status shadowban resmi).',
         flags
       }
