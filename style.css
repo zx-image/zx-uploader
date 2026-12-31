@@ -208,15 +208,28 @@ body {
   display: grid;
   grid-template-columns: 1.25fr 1fr;
   gap: 8px;
-  align-items: start;
+  align-items: stretch;
 }
 
-.workspace-main,
-.workspace-side {
+.workspace-main {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   min-width: 0;
+}
+
+.workspace-main > .card {
+  flex: 1;
+}
+
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.about-card {
+  grid-column: 1 / -1;
 }
 
 /* Borderless elevated cards */
@@ -240,7 +253,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 170px;
+  min-height: 152px;
 }
 
 .drop-card:hover,
@@ -756,8 +769,7 @@ body {
     gap: 14px;
   }
 
-  .workspace-main,
-  .workspace-side {
+  .workspace-main {
     gap: 14px;
   }
 
@@ -767,8 +779,8 @@ body {
   }
 
   .drop-card {
-    padding: 52px 24px;
-    min-height: 224px;
+    padding: 46px 24px;
+    min-height: 196px;
   }
 
   .drop-icon {

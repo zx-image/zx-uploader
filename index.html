@@ -7,7 +7,7 @@
   <meta name="description" content="Pemrosesan lokal struktur MP4 untuk upload video berkualitas tinggi di TikTok." />
   <meta name="theme-color" content="#08080a" />
   <link rel="icon" type="image/png" href="assets/zx-logo.png" />
-  <link rel="stylesheet" href="style.css?v=1.4.0" />
+  <link rel="stylesheet" href="style.css?v=1.4.1" />
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -45,7 +45,7 @@
     </section>
 
     <div class="workspace">
-      <!-- Left / Primary Patcher Column -->
+      <!-- Top Row Left: Primary Patcher Card -->
       <div class="workspace-main">
         <section class="card drop-card" id="dropZone" tabindex="0" role="button" aria-label="Pilih video MP4 atau MOV">
           <input type="file" id="fileInput" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden />
@@ -103,33 +103,29 @@
         </section>
       </div>
 
-      <!-- Right / Side Info Column (desktop-feel on mobile & desktop) -->
-      <aside class="workspace-side">
-        <section class="card guide-card">
-          <div class="guide-head">
-            <h3 id="guideTitle">Alur Singkat</h3>
-            <a class="link-studio" href="https://www.tiktok.com/tiktokstudio/upload?from=upload" target="_blank" rel="noopener noreferrer" id="btnStudio">
-              Studio ↗
-            </a>
-          </div>
-          <ol class="steps" id="stepsList">
-            <li><strong>Pilih Video</strong> — Ambil file MP4/MOV dari perangkat.</li>
-            <li><strong>Patch Lokal</strong> — Tekan Patch Video lalu unduh hasil.</li>
-            <li><strong>Upload</strong> — Unggah lewat TikTok Studio Web.</li>
-          </ol>
-        </section>
-
-        <section class="card about-card">
-          <h3 id="aboutTitle">Tentang Local MP4 Patcher</h3>
-          <p id="aboutDesc">
-            ZX Uploader menyesuaikan struktur kontainer MP4/MOV secara langsung di memori browser tanpa proses re-encode maupun pengiriman file ke server, sehingga detail asli video tetap terjaga saat diunggah melalui TikTok Studio Web.
-          </p>
-        </section>
+      <!-- Top Row Right: Quick Flow Card (equal height with left card) -->
+      <aside class="card guide-card">
+        <div class="guide-head">
+          <h3 id="guideTitle">Alur Singkat</h3>
+        </div>
+        <ol class="steps" id="stepsList">
+          <li><strong>Pilih Video</strong> — Ambil file MP4/MOV dari perangkat.</li>
+          <li><strong>Patch Lokal</strong> — Tekan Patch Video lalu unduh hasil.</li>
+          <li><strong>Upload</strong> — Unggah lewat TikTok Studio Web.</li>
+        </ol>
       </aside>
+
+      <!-- Bottom Row Full Width: Unified Explanation Card -->
+      <section class="card about-card">
+        <h3 id="aboutTitle">Tentang Local MP4 Patcher</h3>
+        <p id="aboutDesc">
+          ZX Uploader menyesuaikan struktur kontainer MP4/MOV secara langsung di memori browser tanpa proses re-encode maupun pengiriman file ke server, sehingga detail asli video tetap terjaga saat diunggah melalui TikTok Studio Web.
+        </p>
+      </section>
     </div>
 
     <footer class="footer">
-      <span>ZX Uploader · v1.4.0 · Made by <a href="https://www.tiktok.com/@zx.image" target="_blank" rel="noopener noreferrer">@zx.image</a></span>
+      <span>ZX Uploader · v1.4.1 · Made by <a href="https://www.tiktok.com/@zx.image" target="_blank" rel="noopener noreferrer">@zx.image</a></span>
     </footer>
   </main>
 
@@ -167,8 +163,8 @@
     </div>
   </div>
 
-  <script src="meta.js?v=1.4.0"></script>
-  <script src="patcher.js?v=1.4.0"></script>
-  <script src="app.js?v=1.4.0"></script>
+  <script src="meta.js?v=1.4.1"></script>
+  <script src="patcher.js?v=1.4.1"></script>
+  <script src="app.js?v=1.4.1"></script>
 </body>
 </html>

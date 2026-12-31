@@ -109,7 +109,7 @@
     $('btnPatch').textContent = t.patchBtn;
     $('btnDownload').textContent = t.downloadBtn;
     $('guideTitle').textContent = t.guideTitle;
-    $('btnStudio').textContent = t.studioBtn;
+    if ($('btnStudio')) $('btnStudio').textContent = t.studioBtn;
     $('stepsList').innerHTML = t.steps.map((s) => '<li>' + s + '</li>').join('');
     $('aboutTitle').textContent = t.aboutTitle;
     $('aboutDesc').textContent = t.aboutDesc;
