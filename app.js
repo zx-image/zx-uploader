@@ -132,6 +132,70 @@
   let stateKey = 'ready';
   let lastCheckSummary = '';
 
+  const ENGINE_INFO = {
+    'faststart': {
+      label: 'FastStart',
+      risk: 'safe',
+      riskId: 'Aman',
+      riskEn: 'Safe',
+      descId: 'Memindahkan box moov ke depan dan merapikan offset tanpa menyentuh audio maupun menambahkan track.',
+      descEn: 'Moves the moov box forward and adjusts offsets without modifying audio or adding extra tracks.'
+    },
+    'webcodecs': {
+      label: 'WebCodecs GPU',
+      risk: 'safe',
+      riskId: 'Aman',
+      riskEn: 'Safe',
+      descId: 'Melakukan re-encode bersih menggunakan hardware GPU browser (H.264/HEVC FastStart). Butuh dukungan WebCodecs.',
+      descEn: 'Runs a clean hardware GPU re-encode inside the browser (H.264/HEVC FastStart). Requires WebCodecs support.'
+    },
+    'pro-v4': {
+      label: 'Pro V4',
+      risk: 'mid',
+      riskId: 'Sedang',
+      riskEn: 'Moderate',
+      descId: 'Menyesuaikan struktur MP4 dengan tambahan silent tail audio. Risiko flag lebih rendah dari metode lama, tetap gunakan hati-hati.',
+      descEn: 'Adjusts MP4 structure with a silent audio tail. Lower flag risk than legacy methods, still use with caution.'
+    },
+    'v4-slsr': {
+      label: 'V4 SLSR',
+      risk: 'high',
+      riskId: 'Rawan',
+      riskEn: 'Risky',
+      descId: 'Modifikasi box lanjutan pada kontainer MP4. Berpotensi terdeteksi oleh filter integritas platform.',
+      descEn: 'Advanced MP4 container box patch. May trigger platform integrity filters.'
+    },
+    'legacy-new': {
+      label: 'Legacy Tail',
+      risk: 'high',
+      riskId: 'Rawan',
+      riskEn: 'Risky',
+      descId: 'Menyisipkan tail/recovery sample pada audio. Cukup agresif dan berisiko tinggi terkena penghapusan otomatis.',
+      descEn: 'Injects audio tail/recovery samples. Aggressive and carries higher risk of automated removal.'
+    },
+    'zx-classic': {
+      label: 'ZX Classic',
+      risk: 'high',
+      riskId: 'Rawan',
+      riskEn: 'Risky',
+      descId: 'Mesin patcher bawaan versi lama. Gunakan hanya untuk pengujian karena berisiko terdeteksi sebagai file anomali.',
+      descEn: 'Legacy built-in patcher. Use only for testing due to higher anomaly detection risk.'
+    }
+  };
+
+  function updateEngineInfo() {
+    const sel = $('engineSelect');
+    const badge = $('engRiskBadge');
+    const desc = $('engDesc');
+    if (!sel || !badge || !desc) return;
+    const info = ENGINE_INFO[sel.value] || ENGINE_INFO['faststart'];
+    badge.className = 'risk-badge ' + info.risk;
+    badge.textContent = lang === 'id' ? info.riskId : info.riskEn;
+    desc.textContent = lang === 'id' ? info.descId : info.descEn;
+  }
+
+
+
   function setStatus(kind, text) {
     const dot = $('statusDot');
     dot.className = 'dot' + (kind ? ' ' + kind : '');
@@ -200,6 +264,8 @@
     $('btnCheck').textContent = t.checkBtn;
     if ($('btnCopyCheck')) $('btnCopyCheck').textContent = t.copySummary;
     if ($('cVisNote')) $('cVisNote').textContent = t.visNote;
+    if ($('engTitle')) $('engTitle').textContent = lang === 'id' ? 'Engine Pemrosesan' : 'Processing Engine';
+    updateEngineInfo();
     $('modalTitle').textContent = t.modalTitle;
     $('modalDesc').textContent = t.modalDesc;
     $('btnCopyTag').textContent = t.copyTag;
@@ -335,17 +401,60 @@
       setStatus('work', I18N[lang].patching);
       await new Promise((r) => setTimeout(r, 30));
 
-      const res = globalThis.ZxMp4Patcher.processAndReport(inputBytes);
-      const blob = new Blob([res.bytes], { type: 'video/mp4' });
+      const engId = $('engineSelect') ? $('engineSelect').value : 'faststart';
+      const engInfo = ENGINE_INFO[engId] || ENGINE_INFO['faststart'];
+      let outBytes = null;
+      let modeLabel = engInfo.label;
+
+      if (engId === 'faststart') {
+        const fsApi = globalThis.ADJNFastStart;
+        if (!fsApi || typeof fsApi.patchContainer !== 'function') throw new Error('Engine FastStart belum termuat.');
+        const fsOut = fsApi.patchContainer(inputBytes, { movieTimescale: 1000 });
+        outBytes = fsOut instanceof Uint8Array ? fsOut : (fsOut && fsOut.bytes ? fsOut.bytes : new Uint8Array(fsOut));
+      } else if (engId === 'webcodecs') {
+        const wcApi = globalThis.ADJNWebCodecs;
+        const anApi = globalThis.ADJNAnalyzer;
+        if (!wcApi || !wcApi.hasWebCodecsRuntime || !wcApi.hasWebCodecsRuntime()) {
+          throw new Error(lang === 'id' ? 'Browser ini tidak mendukung WebCodecs GPU.' : 'This browser does not support WebCodecs GPU.');
+        }
+        const analysis = anApi ? anApi.analyzeMp4Container(inputBytes) : null;
+        const plan = (anApi && analysis) ? anApi.evaluateResilienceAndPlan(analysis, {}) : {};
+        const wcOut = await wcApi.transcodeClean(inputBytes, analysis, plan, { targetLufs: 'keep' }, (p) => {
+          if (p && typeof p.progress === 'number') {
+            setStatus('work', `${I18N[lang].patching} ${Math.round(p.progress * 100)}%`);
+          }
+        });
+        outBytes = wcOut instanceof Uint8Array ? wcOut : (wcOut && wcOut.bytes ? wcOut.bytes : new Uint8Array(wcOut));
+      } else if (engId === 'pro-v4') {
+        const proApi = globalThis.AdjnProPatcher;
+        if (!proApi || typeof proApi.patchAdjnProV2Mp4 !== 'function') throw new Error('Engine Pro V4 belum termuat.');
+        const proOut = proApi.patchAdjnProV2Mp4(inputBytes, {});
+        outBytes = proOut instanceof Uint8Array ? proOut : (proOut && proOut.bytes ? proOut.bytes : new Uint8Array(proOut));
+      } else if (engId === 'v4-slsr') {
+        if (typeof globalThis.patchSlSr !== 'function') throw new Error('Engine V4 SLSR belum termuat.');
+        const v4Blob = await globalThis.patchSlSr(currentFile);
+        outBytes = new Uint8Array(await v4Blob.arrayBuffer());
+      } else if (engId === 'legacy-new') {
+        const legApi = globalThis.FastStart;
+        if (!legApi || typeof legApi.prepare !== 'function') throw new Error('Engine Legacy Tail belum termuat.');
+        const legRes = legApi.prepare(inputBytes);
+        outBytes = legRes && legRes.bytes ? legRes.bytes : (legRes instanceof Uint8Array ? legRes : new Uint8Array(legRes));
+        if (legRes && legRes.report && legRes.report.containerMode) modeLabel = `Legacy Tail · ${legRes.report.containerMode}`;
+      } else {
+        const res = globalThis.ZxMp4Patcher.processAndReport(inputBytes);
+        outBytes = res.bytes;
+        if (res.report && res.report.containerMode) modeLabel = `ZX Classic · ${res.report.containerMode}`;
+      }
+
+      const blob = new Blob([outBytes], { type: 'video/mp4' });
       patchedUrl = URL.createObjectURL(blob);
 
       stateKey = 'done';
       setStatus('ok', I18N[lang].done);
       $('btnDownload').classList.remove('hidden');
 
-      const mode = res.report && res.report.containerMode ? res.report.containerMode : 'primary';
-      const outSize = globalThis.ZxMeta.fmt.size(res.bytes.byteLength);
-      $('reportBox').textContent = `ZX Engine · ${mode} · ${outSize} · ${patchedName}`;
+      const outSize = globalThis.ZxMeta.fmt.size(outBytes.byteLength);
+      $('reportBox').textContent = `ZX Engine · ${modeLabel} · ${outSize} · ${patchedName}`;
       $('reportBox').classList.remove('hidden');
 
       openTagModal();
@@ -505,6 +614,7 @@
   $('dropZone').addEventListener('click', () => $('fileInput').click());
   $('fileInput').addEventListener('change', (e) => handleFile(e.target.files[0]));
   $('btnReset').addEventListener('click', resetAll);
+  if ($('engineSelect')) $('engineSelect').addEventListener('change', updateEngineInfo);
   $('btnPatch').addEventListener('click', runPatch);
   $('btnDownload').addEventListener('click', downloadPatched);
 

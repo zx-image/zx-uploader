@@ -1,8 +1,8 @@
 {
   "name": "zx-uploader",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "private": true,
-  "description": "ZX Uploader \u2014 Client-side MP4 container patcher & TikTok video metadata checker.",
+  "description": "ZX Uploader \u2014 Multi-engine local MP4 processor & TikTok video metadata checker.",
   "engines": {
     "node": ">=18"
   }

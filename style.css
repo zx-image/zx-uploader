@@ -847,3 +847,72 @@ body {
   padding: 5px 11px;
   font-size: 10px;
 }
+
+
+/* Engine Selector (borderless, clean matte) */
+.engine-card {
+  padding: 12px 14px;
+}
+
+.engine-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.engine-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.risk-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.02em;
+}
+
+.risk-badge.safe {
+  color: var(--ok);
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.risk-badge.mid {
+  color: var(--warn);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.risk-badge.high {
+  color: var(--accent-hover);
+  background: rgba(220, 38, 38, 0.14);
+}
+
+.engine-select {
+  width: 100%;
+  border: 0;
+  outline: none;
+  border-radius: 9px;
+  background: #0d0d11;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 9px 11px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #8f8f9d 50%), linear-gradient(135deg, #8f8f9d 50%, transparent 50%);
+  background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.engine-desc {
+  margin-top: 7px;
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.45;
+}

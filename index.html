@@ -7,7 +7,7 @@
   <meta name="description" content="Pemrosesan lokal untuk upload video berkualitas tinggi di TikTok dan inspeksi metadata video TikTok." />
   <meta name="theme-color" content="#0a0a0c" />
   <link rel="icon" type="image/png" href="assets/zx-logo.png" />
-  <link rel="stylesheet" href="style.css?v=1.6.1" />
+  <link rel="stylesheet" href="style.css?v=1.7.0" />
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -20,7 +20,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <span class="brand-name">ZX Uploader</span>
-            <span class="badge-ver">v1.6</span>
+            <span class="badge-ver">v1.7</span>
           </div>
           <p id="subtitle">Local MP4 patcher</p>
         </div>
@@ -46,6 +46,22 @@
 
     <!-- ===================== PATCHER VIEW ===================== -->
     <div id="viewPatcher" class="view-pane">
+      <section class="card engine-card" id="engineCard">
+        <div class="engine-head">
+          <span class="engine-title" id="engTitle">Engine Pemrosesan</span>
+          <span class="risk-badge safe" id="engRiskBadge">Aman</span>
+        </div>
+        <select id="engineSelect" class="engine-select" aria-label="Pilih Engine">
+          <option value="faststart">FastStart — Container Reorder (Aman)</option>
+          <option value="webcodecs">WebCodecs GPU — Clean Re-encode (Aman)</option>
+          <option value="pro-v4">Pro V4 — Silent Audio Tail (Sedang)</option>
+          <option value="v4-slsr">V4 SLSR — Box Patch (Rawan)</option>
+          <option value="legacy-new">Legacy Tail — Sample Recovery (Rawan)</option>
+          <option value="zx-classic">ZX Classic — Legacy Patcher (Rawan)</option>
+        </select>
+        <p class="engine-desc" id="engDesc">Memindahkan box moov ke depan dan merapikan offset tanpa menyentuh audio maupun menambahkan track.</p>
+      </section>
+
       <section class="card drop-card" id="dropZone" tabindex="0" role="button" aria-label="Pilih video MP4 atau MOV">
         <input type="file" id="fileInput" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden />
         <div class="drop-icon" aria-hidden="true">
@@ -204,7 +220,7 @@
     </div>
 
     <footer class="footer">
-      <span>ZX Uploader · v1.6.1 · Made by <a href="https://www.tiktok.com/@zx.image" target="_blank" rel="noopener noreferrer">@zx.image</a></span>
+      <span>ZX Uploader · v1.7.0 · Made by <a href="https://www.tiktok.com/@zx.image" target="_blank" rel="noopener noreferrer">@zx.image</a></span>
     </footer>
   </main>
 
@@ -242,8 +258,17 @@
     </div>
   </div>
 
-  <script src="meta.js?v=1.6.1"></script>
-  <script src="patcher.js?v=1.6.1"></script>
-  <script src="app.js?v=1.6.1"></script>
+  <script src="meta.js?v=1.7.0"></script>
+  <script src="patcher.js?v=1.7.0"></script>
+  <script src="engines/analyzer.js?v=1.7.0"></script>
+  <script src="engines/faststart.js?v=1.7.0"></script>
+  <script src="engines/webcodecs.js?v=1.7.0"></script>
+  <script src="engines/v4-slsr.js?v=1.7.0"></script>
+  <script src="engines/pro-v4.js?v=1.7.0"></script>
+  <script src="engines/legacy-utils.js?v=1.7.0"></script>
+  <script src="engines/legacy-inspector.js?v=1.7.0"></script>
+  <script src="engines/legacy-validator.js?v=1.7.0"></script>
+  <script src="engines/legacy-new.js?v=1.7.0"></script>
+  <script src="app.js?v=1.7.0"></script>
 </body>
 </html>
